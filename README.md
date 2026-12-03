@@ -6,7 +6,7 @@
   <a href="https://openreview.net/profile?id=~Zeyu_Jiang4">Zeyu Jiang</a><sup>1,2</sup> &nbsp;·&nbsp;
   <a href="https://openreview.net/profile?id=~Lai_Man_Po1">Lai Man Po</a><sup>1,*</sup> &nbsp;·&nbsp;
   <a href="https://openreview.net/profile?id=~YuyingHao1">YuyingHao</a><sup>2</sup> &nbsp;·&nbsp;
-  <a href="https://openreview.net/profile?id=~Xinlong_Sun2">Xinlong Sun</a><sup>2,*</sup><br>
+  <a href="https://openreview.net/profile?id=~Xinlong_Sun2">Xinlong Sun</a><sup>2,*</sup> &nbsp;·&nbsp;
   <a href="https://openreview.net/profile?id=~XUYUAN_XU1">Xuyuan Xu</a><sup>3</sup> &nbsp;·&nbsp;
   <a href="https://openreview.net/profile?id=~Guoping_Gong3">Guoping Gong</a><sup>3</sup> &nbsp;·&nbsp;
   <a href="https://openreview.net/profile?id=~Yexin_Wang3">Yexin Wang</a><sup>3</sup> &nbsp;·&nbsp;

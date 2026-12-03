@@ -1,59 +1,79 @@
-# The True Teacher Is Data: Matching Diffusion Rollouts to Data Distributions
+<h1 align="center">
+  The True Teacher Is Data: Matching Diffusion Rollouts to Data Distributions
+</h1>
 
-Official repository for **DaRo** (*Data-aligned Rollout Distribution Matching*).
+<p align="center">
+    <a href="#-citation">
+        <img alt="Paper" src="https://img.shields.io/badge/Paper-Coming%20Soon-b31b1b">
+    </a>
+    <a href="https://baojudezeze.github.io/DaRo/">
+        <img alt="Project Page" src="https://img.shields.io/badge/Project-Page-blue">
+    </a>
+    <a href="https://github.com/baojudezeze/DaRo">
+        <img alt="GitHub" src="https://img.shields.io/badge/GitHub-Code-black">
+    </a>
+    <a href="#-models">
+        <img alt="HF Model" src="https://img.shields.io/badge/🤗-HF%20Model-yellow">
+    </a>
+    <a href="#-daro-md">
+        <img alt="HF Dataset" src="https://img.shields.io/badge/🤗-HF%20Dataset-yellow">
+    </a>
+</p>
 
-[**Zeyu Jiang**](https://openreview.net/profile?id=~Zeyu_Jiang4)<sup>1,2</sup>, [**Lai Man Po**](https://openreview.net/profile?id=~Lai_Man_Po1)<sup>1,\*</sup>, [**YuyingHao**](https://openreview.net/profile?id=~YuyingHao1)<sup>2</sup>, [**Xinlong Sun**](https://openreview.net/profile?id=~Xinlong_Sun2)<sup>2,\*</sup>, [**Xuyuan Xu**](https://openreview.net/profile?id=~XUYUAN_XU1)<sup>3</sup>, [**Guoping Gong**](https://openreview.net/profile?id=~Guoping_Gong3)<sup>3</sup>, [**Yexin Wang**](https://openreview.net/profile?id=~Yexin_Wang3)<sup>3</sup>, [**Xi Chen**](https://openreview.net/profile?id=~Xi_Chen21)<sup>2,&dagger;</sup>
 
-<sup>1</sup>City University of Hong Kong &nbsp;·&nbsp; <sup>2</sup>Tencent Video &nbsp;·&nbsp; <sup>3</sup>Magic Light Inc.<br>
-<sup>\*</sup>Corresponding authors &nbsp;·&nbsp; <sup>&dagger;</sup>Project leader
+## 🔥 News
 
-[**Project Page**](https://baojudezeze.github.io/DaRo/) | [**Method**](https://baojudezeze.github.io/DaRo/method.html) | [**Arena Leaderboard**](https://baojudezeze.github.io/DaRo/leaderboard.html) | **arXiv** *(Coming Soon)* | **Models** *(Coming Soon)* | **DaRo-MD Dataset** *(Coming Soon)*
+- **2026.12.03**: The repository and [Project Page](https://baojudezeze.github.io/DaRo/) (including interactive comparisons, 3D/2D distribution trajectories, and the 17-model Arena Leaderboard) have been released!
+- **Coming Soon**: Technical report on arXiv, training & few-step inference code, pretrained DaRo checkpoints, and the `DaRo-MD` dataset.
 
----
 
-## Overview
+## 📖 Introduction
 
-Diffusion post-training typically relies on white-box teacher scores or intermediate velocity predictions, which are unavailable for proprietary black-box generators and constrain the student to the base teacher's distribution.
+We present **DaRo** (*Data-aligned Rollout Distribution Matching*), an online post-training framework for few-step diffusion models that derives supervision solely from unpaired target images—without requiring teacher scores, intermediate velocity predictions, or adversarial critics.
 
-**DaRo** derives supervision solely from unpaired target images—whether sampled from black-box generators (e.g., GPT-Image-2.5, Midjourney) or real image collections. It constructs a **Distribution Corridor** by forward-noising target latents to every sampling level along the student's on-policy rollout, extracts spatially unpaired patch-token bags via a frozen visual **Observer** (DINOv2), and minimizes the unbiased **Energy Distance** at each step with stop-gradient isolation. Across **HunyuanImage-3.0**, **Qwen-Image**, **Qwen-Image-2.1**, **Z-Image**, and **SiT-XL/2**, DaRo shifts few-step outputs toward the target data distribution while preserving the base model's sample diversity and mode coverage.
+DaRo constructs a **Distribution Corridor** by forward-noising target images to every sampling noise level along the student's rollout, extracts spatially unpaired patch-token bags using a frozen visual **Observer** (DINOv2), and minimizes the unbiased **Energy Distance** with stop-gradient isolation at each step. Across **HunyuanImage-3.0**, **Qwen-Image**, **Qwen-Image-2.1**, **Z-Image**, and **SiT-XL/2**, DaRo adapts few-step generators toward external black-box or real-image distributions while preserving the base model's sample diversity and mode coverage.
 
-Interactive visual comparisons, 3D/2D distribution migration trajectories, and full benchmark tables are available on the [**Project Page**](https://baojudezeze.github.io/DaRo/).
+For interactive Base-vs-DaRo comparisons, method visualizations, and full benchmark results, please visit our [Project Page](https://baojudezeze.github.io/DaRo/).
 
-## Release Status
 
-- [x] Project Page & 17-Model Human Preference Arena ([baojudezeze.github.io/DaRo](https://baojudezeze.github.io/DaRo/))
-- [ ] Technical report on arXiv
-- [ ] Training and few-step inference code (`HunyuanImage-3.0`, `Qwen-Image`, `Qwen-Image-2.1`, `Z-Image`, `SiT-XL/2`)
-- [ ] Pretrained DaRo checkpoints on Hugging Face
-- [ ] `DaRo-MD` dataset (360K multi-distribution images) and held-out benchmark splits
+## 🤗 Models
 
-## Models
+Training code, 8-step inference scripts, and pretrained checkpoints will be released on Hugging Face soon.
 
-All text-to-image models are fine-tuned for 1 epoch with 8 rollout steps (`CFG = 1.0`); `SiT-XL/2-DaRo` is fine-tuned on ImageNet-1K ($256 \times 256$) with a 4-step Euler sampler (`CFG = 1.0`).
+| Model | Base Backbone | Params | Steps | Supervision Target | Status |
+|-------|---------------|:------:|:-----:|--------------------|:------:|
+| **HY-3.0-Instruct-Distil-DaRo** | HunyuanImage-3.0-Instruct-Distil | 80B | 8 | `GPT-Image-2.0` | Coming Soon |
+| **Qwen-Image-DaRo** | Qwen-Image | 20B | 8 | `GPT-Image-2.0` / `Midjourney` | Coming Soon |
+| **Qwen-Image-2.1-DaRo** | Qwen-Image-2.1 | 7B | 8 | Self / `GPT-2.0` / `GPT-2.5` / `Midjourney` | Coming Soon |
+| **Qwen-Image-2.1-Turbo-DaRo** | Qwen-Image-2.1-Turbo | 7B | 8 | Self / `GPT-2.5` / `Midjourney` | Coming Soon |
+| **Z-Image-DaRo** | Z-Image | 6B | 8 | `GPT-Image-2.0` / `Midjourney` | Coming Soon |
+| **Z-Image-Turbo-DaRo** | Z-Image-Turbo | 6B | 8 | `GPT-Image-2.0` / `Midjourney` | Coming Soon |
+| **SiT-XL/2-DaRo** | SiT-XL/2 (ImageNet-1K 256²) | 675M | 4 | Real `ImageNet-1K` | Coming Soon |
 
-| Family | Model | Params | Steps | Supervision Data | Checkpoints |
-| :--- | :--- | :---: | :---: | :--- | :---: |
-| HunyuanImage-3.0 | `HY-3.0-Instruct-Distil-DaRo` | 80B | 8 | `GPT-Image-2.0` | Coming Soon |
-| Qwen-Image | `Qwen-Image-DaRo` | 20B | 8 | `GPT-Image-2.0` / `Midjourney` | Coming Soon |
-| Qwen-Image-2.1 | `Qwen-Image-2.1-DaRo` | 7B | 8 | Self / `GPT-2.0` / `GPT-2.5` / `Midjourney` | Coming Soon |
-| Qwen-Image-2.1 | `Qwen-Image-2.1-Turbo-DaRo` | 7B | 8 | Self / `GPT-2.5` / `Midjourney` | Coming Soon |
-| Z-Image | `Z-Image-DaRo` | 6B | 8 | `GPT-Image-2.0` / `Midjourney` | Coming Soon |
-| Z-Image | `Z-Image-Turbo-DaRo` | 6B | 8 | `GPT-Image-2.0` / `Midjourney` | Coming Soon |
-| SiT-XL/2 | `SiT-XL/2-DaRo` | 675M | 4 | Real `ImageNet-1K` | Coming Soon |
 
-## DaRo-MD Dataset
+## 🗂️ DaRo-MD
 
-**DaRo-MD** (*DaRo Multi-Distribution Dataset*) contains **360K** high-resolution (1.5 MP – 4 MP) text–image pairs across five generative distributions (up to 4 images per prompt), together with held-out benchmark splits:
+We construct the **DaRo Multi-Distribution Dataset (`DaRo-MD`)** to study distribution-level post-training and cross-distribution transfer. `DaRo-MD` contains **360K** high-resolution (1.5 MP – 4 MP) text–image pairs across five distinct generative distributions (up to 4 diverse compositions per prompt), along with held-out benchmark splits.
 
-| Subset | Source | Scale |
-| :--- | :--- | :---: |
+| Subset | Source Type | Scale |
+|--------|-------------|:-----:|
 | `GPT-Image-2.0` | Proprietary Black-Box | 200K |
 | `Qwen-Image-2.1` | Open-Source 40-Step Base | 100K |
 | `Midjourney` | Proprietary Black-Box | 20K |
 | `GPT-Image-2.5` | Proprietary Black-Box | 20K |
 | `Nano Banana Pro` | Proprietary Black-Box | 20K |
 
-## Citation
+The dataset and benchmark splits will be hosted on Hugging Face after release.
+
+
+## 📄 Disclaimer
+
+This repository builds upon [HunyuanImage-3.0](https://github.com/Tencent-Hunyuan/HunyuanImage-3.0), [Qwen-Image](https://github.com/QwenLM/Qwen-Image), [Z-Image](https://github.com/Tongyi-MAI/Z-Image), [SiT](https://github.com/willisma/SiT), and [DINOv2](https://github.com/facebookresearch/dinov2), and is intended for academic research and the broader AIGC community. Most images in `DaRo-MD` are AI-generated from multiple generative models. For any concerns, please contact us; we will promptly review and address them.
+
+
+## ⭐ Citation
+
+If DaRo inspires your research, please consider giving this repo a ⭐ and citing our work:
 
 ```bibtex
 @article{jiang2026daro,
@@ -63,7 +83,3 @@ All text-to-image models are fine-tuned for 1 epoch with 8 rollout steps (`CFG =
   year    = {2026}
 }
 ```
-
-## Acknowledgements
-
-This work builds upon [HunyuanImage-3.0](https://github.com/Tencent-Hunyuan/HunyuanImage-3.0), [Qwen-Image](https://github.com/QwenLM/Qwen-Image), [Z-Image](https://github.com/Tongyi-MAI/Z-Image), [SiT](https://github.com/willisma/SiT), and [DINOv2](https://github.com/facebookresearch/dinov2). We thank the authors for open-sourcing their models and codebases.

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arena Leaderboard | DaRo</title>
+  <meta name="description" content="Model rankings and pairwise win rates from the DaRo blind human preference study." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--blue"></div>
+    <div class="ambient-orb ambient-orb--emerald"></div>
+  </div>
+
+  <main class="page-shell arena-page">
+    <header class="hero arena-hero">
+      <nav class="project-tabs" aria-label="Project pages">
+        <a class="project-tab" href="./index.html">Overview</a>
+        <a class="project-tab" href="./method.html">Method</a>
+        <a class="project-tab" href="./leaderboard.html" aria-current="page">User Study</a>
+      </nav>
+      <a class="arena-home" href="./index.html"><span aria-hidden="true">←</span> Back to Home</a>
+      <h1 id="arena-title">Arena Leaderboard</h1>
+      <p class="arena-meta">
+        1,278 votes (976 across model groups) · 28 voting sessions ·
+        22 rater identifiers (including anonymous entries) · 17 models
+      </p>
+      <p class="arena-meta">
+        136 model pairs · Votes per pair (min / median / max) 9 / 9 / 10 ·
+        Results through <time datetime="2026-11-16">November 16, 2026</time>
+      </p>
+    </header>
+
+    <section aria-labelledby="arena-title">
+      <div class="arena-table-wrap" role="region" aria-label="Model rankings" tabindex="0">
+        <table class="arena-table" aria-label="Arena model rankings">
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Model</th>
+              <th scope="col">Group</th>
+              <th scope="col">Score</th>
+              <th scope="col">Predicted Preference</th>
+              <th scope="col">Wins</th>
+              <th scope="col">Ties</th>
+              <th scope="col">Losses</th>
+              <th scope="col">Matches</th>
+              <th scope="col">Opponents</th>
+              <th scope="col">Observed Win Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-daro">
+              <td><span class="rank-medal rank-medal--gold">1</span></td>
+              <th scope="row">Qwen-Image-2.1-Turbo-DaRo</th>
+              <td>Qwen-Image-2.1</td>
+              <td><strong>1,193</strong></td>
+              <td>74.5%</td>
+              <td>101</td>
+              <td>22</td>
+              <td>27</td>
+              <td>150</td>
+              <td>16</td>
+              <td><strong>74.7%</strong></td>
+            </tr>
+            <tr class="row-daro">
+              <td><span class="rank-medal rank-medal--silver">2</span></td>
+              <th scope="row">Zimage-Turbo-DaRo</th>
+              <td>Z-Image</td>
+              <td><strong>1,180</strong></td>
+              <td>73.0%</td>
+              <td>97</td>
+              <td>25</td>
+              <td>28</td>
+              <td>150</td>
+              <td>16</td>
+              <td><strong>73.0%</strong></td>
+            </tr>
+            <tr class="row-daro">
+              <td><span class="rank-medal rank-medal--bronze">3</span></td>
+              <th scope="row">HY-3.0-Instruct-Distil-DaRo</th>
+              <td>HY-3.0</td>
+              <td><strong>1,113</strong></td>
+              <td>64.8%</td>
+              <td>82</td>
+              <td>32</td>
+              <td>37</td>
+              <td>151</td>
+              <td>16</td>
+              <td><strong>64.9%</strong></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <th scope="row">Qwen-Image-2.1</th>
+              <td>Qwen-Image-2.1</td>
+              <td>1,081</td>
+              <td>60.7%</td>
+              <td>72</td>
+              <td>37</td>
+              <td>41</td>
+              <td>150</td>
+              <td>16</td>
+              <td>60.3%</td>
+            </tr>
+            <tr class="row-daro">
+              <td>5</td>
+              <th scope="row">Qwen-Image-2.1-DaRo</th>
+              <td>Qwen-Image-2.1</td>
+              <td>1,066</td>
+              <td>58.6%</td>
+              <td>72</td>
+              <td>33</td>
+              <td>46</td>
+              <td>151</td>
+              <td>16</td>
+              <td>58.6%</td>
+            </tr>
+            <tr class="row-daro">
+              <td>6</td>
+              <th scope="row">Qwen-Image-DaRo</th>
+              <td>Qwen-Image</td>
+              <td>1,058</td>
+              <td>57.6%</td>
+              <td>74</td>
+              <td>25</td>
+              <td>51</td>
+              <td>150</td>
+              <td>16</td>
+              <td>57.7%</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <th scope="row">Zimage-Turbo-OPSD</th>
+              <td>Z-Image</td>
+              <td>1,049</td>
+              <td>56.4%</td>
+              <td>76</td>
+              <td>18</td>
+              <td>56</td>
+              <td>150</td>
+              <td>16</td>
+              <td>56.7%</td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <th scope="row">Qwen-Image-2.1-Turbo</th>
+              <td>Qwen-Image-2.1</td>
+              <td>1,047</td>
+              <td>56.1%</td>
+              <td>66</td>
+              <td>36</td>
+              <td>48</td>
+              <td>150</td>
+              <td>16</td>
+              <td>56.0%</td>
+            </tr>
+            <tr>
+              <td>9</td>
+              <th scope="row">HY-3.0-Instruct-Distil</th>
+              <td>HY-3.0</td>
+              <td>1,039</td>
+              <td>55.0%</td>
+              <td>69</td>
+              <td>26</td>
+              <td>55</td>
+              <td>150</td>
+              <td>16</td>
+              <td>54.7%</td>
+            </tr>
+            <tr>
+              <td>10</td>
+              <th scope="row">Qwen-Image</th>
+              <td>Qwen-Image</td>
+              <td>1,001</td>
+              <td>49.7%</td>
+              <td>60</td>
+              <td>29</td>
+              <td>61</td>
+              <td>150</td>
+              <td>16</td>
+              <td>49.7%</td>
+            </tr>
+            <tr class="row-daro">
+              <td>11</td>
+              <th scope="row">Zimage-DaRo</th>
+              <td>Z-Image</td>
+              <td>985</td>
+              <td>47.6%</td>
+              <td>56</td>
+              <td>31</td>
+              <td>63</td>
+              <td>150</td>
+              <td>16</td>
+              <td>47.7%</td>
+            </tr>
+            <tr>
+              <td>12</td>
+              <th scope="row">Zimage</th>
+              <td>Z-Image</td>
+              <td>981</td>
+              <td>47.1%</td>
+              <td>56</td>
+              <td>31</td>
+              <td>64</td>
+              <td>151</td>
+              <td>16</td>
+              <td>47.4%</td>
+            </tr>
+            <tr>
+              <td>13</td>
+              <th scope="row">Qwen-Image-2.1-FD-loss</th>
+              <td>Qwen-Image-2.1</td>
+              <td>957</td>
+              <td>43.8%</td>
+              <td>51</td>
+              <td>30</td>
+              <td>70</td>
+              <td>151</td>
+              <td>16</td>
+              <td>43.7%</td>
+            </tr>
+            <tr>
+              <td>14</td>
+              <th scope="row">Qwen-Image-DMD2</th>
+              <td>Qwen-Image</td>
+              <td>885</td>
+              <td>34.4%</td>
+              <td>41</td>
+              <td>22</td>
+              <td>88</td>
+              <td>151</td>
+              <td>16</td>
+              <td>34.4%</td>
+            </tr>
+            <tr>
+              <td>15</td>
+              <th scope="row">Zimage-DMD2</th>
+              <td>Z-Image</td>
+              <td>827</td>
+              <td>27.5%</td>
+              <td>24</td>
+              <td>35</td>
+              <td>91</td>
+              <td>150</td>
+              <td>16</td>
+              <td>27.7%</td>
+            </tr>
+            <tr>
+              <td>16</td>
+              <th scope="row">Zimage-FD-loss</th>
+              <td>Z-Image</td>
+              <td>815</td>
+              <td>26.2%</td>
+              <td>27</td>
+              <td>25</td>
+              <td>99</td>
+              <td>151</td>
+              <td>16</td>
+              <td>26.2%</td>
+            </tr>
+            <tr>
+              <td>17</td>
+              <th scope="row">Qwen-Image-FD-loss</th>
+              <td>Qwen-Image</td>
+              <td>722</td>
+              <td>17.1%</td>
+              <td>16</td>
+              <td>19</td>
+              <td>115</td>
+              <td>150</td>
+              <td>16</td>
+              <td>17.0%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <dl class="arena-notes">
+        <dt>Score</dt>
+        <dd>Bradley–Terry strengths fitted to all votes, including comparisons within and across model groups, and mapped to an Elo scale centered at 1,000. A 400-point difference corresponds to 10:1 odds.</dd>
+        <dt>Predicted Preference</dt>
+        <dd>The fitted probability of beating each other model, averaged equally across opponents.</dd>
+        <dt>Observed Win Rate</dt>
+        <dd>The share of actual matches won, with each tie counted as half a win.</dd>
+      </dl>
+    </section>
+
+    <!-- Pairwise Human Preference Matrix -->
+    <section class="content-section" aria-labelledby="pairwise-heading">
+      <div class="section-header">
+        <span class="section-kicker">Head-to-Head Matrix</span>
+        <h2 id="pairwise-heading" class="section-title">Pairwise Win Rates Across All 136 Matchups</h2>
+        <p class="section-desc">Each cell reports the row model's observed tie-adjusted win rate (%) against the column model, ordered by overall Bradley–Terry rank.</p>
+      </div>
+      <figure class="dark-plot-card arena-heatmap-card">
+        <img
+          src="./assets/method/fig_arena_heatmap_dark.webp"
+          alt="17 by 17 pairwise human preference win-rate heatmap ordered by Bradley-Terry rank"
+          loading="lazy"
+        />
+      </figure>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Method | DaRo — Matching Diffusion Rollouts to Data Distributions</title>
+  <meta
+    name="description"
+    content="Visual overview of DaRo: Distribution Corridor along on-policy rollouts, frozen Observer patch-token bags, and unbiased Energy Distance."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--blue"></div>
+    <div class="ambient-orb ambient-orb--emerald"></div>
+  </div>
+
+  <main class="page-shell method-page">
+    <header class="hero method-hero">
+      <nav class="project-tabs" aria-label="Project pages">
+        <a class="project-tab" href="./index.html">Overview</a>
+        <a class="project-tab" href="./method.html" aria-current="page">Method</a>
+        <a class="project-tab" href="./leaderboard.html">User Study</a>
+      </nav>
+    </header>
+
+    <!-- ==================== 1. INTERACTIVE 3D DISTRIBUTION MIGRATION ==================== -->
+    <figure class="method-migration" aria-labelledby="migration-title">
+      <h1 id="migration-title">Distribution Migration</h1>
+      <div class="migration-controls">
+        <div class="migration-steps" role="group" aria-label="3D training checkpoints">
+          <button type="button" data-migration-step="0" aria-current="step">Base</button>
+          <button type="button" data-migration-step="200">Checkpoint 1</button>
+          <button type="button" data-migration-step="400">Checkpoint 2</button>
+          <button type="button" data-migration-step="600">Checkpoint 3</button>
+          <button type="button" data-migration-step="800">Checkpoint 4</button>
+          <button type="button" data-migration-step="1000">Checkpoint 5</button>
+        </div>
+        <button type="button" id="migration-motion">Play</button>
+      </div>
+      <div class="migration-stage">
+        <canvas id="migration-canvas" width="1200" height="800" role="img"
+          aria-label="3D density animation from the base model to Checkpoint 5" aria-describedby="migration-caption">
+          3D density plot showing the migration of two DaRo training runs from their common base model.
+        </canvas>
+      </div>
+      <ul class="migration-legend" aria-label="Plot legend">
+        <li><span class="migration-key migration-key--base" aria-hidden="true"></span>Base model</li>
+        <li><span class="migration-key migration-key--gpt" aria-hidden="true"></span>DaRo · GPT-Image-2.5</li>
+        <li><span class="migration-key migration-key--mj" aria-hidden="true"></span>DaRo · Midjourney</li>
+      </ul>
+      <figcaption id="migration-caption">
+        Each checkpoint uses 500 DaRo-MD samples per run in the same SigLIP2 projection.
+        Each path marks the base and intermediate checkpoints with circles and the final checkpoint with an arrow.
+        Intermediate frames blend the point clouds and density surfaces between checkpoints.
+      </figcaption>
+    </figure>
+
+    <!-- ==================== 2. SUPERVISION PARADIGMS (VISUAL COMPARISON) ==================== -->
+    <section class="method-block" aria-labelledby="paradigm-heading">
+      <div class="section-header">
+        <span class="section-kicker">Motivation</span>
+        <h2 id="paradigm-heading" class="section-title">Why Treat Target Data as the Teacher?</h2>
+        <p class="section-desc">
+          Distilled models typically inherit their base model’s generative limits. DaRo uses target images to guide the rollout toward distributions beyond the base model’s.
+        </p>
+      </div>
+
+      <div class="paradigm-grid">
+        <!-- (a) Teacher-based Distribution Matching -->
+        <article class="paradigm-card">
+          <div class="paradigm-top">
+            <span class="paradigm-badge paradigm-badge--muted">(a) Teacher-based Distribution Matching</span>
+            <span class="paradigm-limit">Requires White-Box Score</span>
+          </div>
+          <div class="rollout-strip">
+            <div class="state-thumb">
+              <img src="./assets/method/rollout_high.webp" alt="High noise state" loading="lazy" />
+              <span><i>s</i><sub>0</sub> (noise)</span>
+            </div>
+            <span class="strip-arrow" aria-hidden="true">→</span>
+            <div class="state-thumb">
+              <img src="./assets/method/rollout_mid.webp" alt="Intermediate state" loading="lazy" />
+              <span><i>s</i><sub>k</sub></span>
+            </div>
+            <span class="strip-arrow" aria-hidden="true">→</span>
+            <div class="state-thumb state-thumb--focus-warn">
+              <img src="./assets/method/rollout_clean.webp" alt="Generated output" loading="lazy" />
+              <span><i>s</i><sub>K</sub></span>
+            </div>
+            <span class="strip-arrow" aria-hidden="true">⇢</span>
+            <div class="teacher-box teacher-box--locked">
+              <strong>Teacher + Fake Score</strong>
+              <span>∇ ≈ <i>s</i><sub>real</sub> − <i>s</i><sub>fake</sub></span>
+            </div>
+          </div>
+          <p class="paradigm-caption">Re-noises endpoint outputs and queries frozen teacher scores (e.g., DMD2)—unavailable for black-box teachers and bounded by base-model priors.</p>
+        </article>
+
+        <!-- (b) On-Policy Distillation -->
+        <article class="paradigm-card">
+          <div class="paradigm-top">
+            <span class="paradigm-badge paradigm-badge--muted">(b) On-Policy Distillation</span>
+            <span class="paradigm-limit">Requires Teacher Velocities</span>
+          </div>
+          <div class="rollout-strip">
+            <div class="state-thumb">
+              <img src="./assets/method/rollout_high.webp" alt="High noise state" loading="lazy" />
+              <span><i>s</i><sub>0</sub></span>
+            </div>
+            <span class="strip-arrow" aria-hidden="true">→</span>
+            <div class="state-thumb state-thumb--focus-blue">
+              <img src="./assets/method/rollout_mid.webp" alt="Intermediate rollout state" loading="lazy" />
+              <span><i>s</i><sub>1</sub></span>
+            </div>
+            <span class="strip-arrow" aria-hidden="true">→</span>
+            <div class="state-thumb state-thumb--focus-blue">
+              <img src="./assets/method/rollout_low.webp" alt="Low noise rollout state" loading="lazy" />
+              <span><i>s</i><sub>k</sub></span>
+            </div>
+            <span class="strip-arrow" aria-hidden="true">⇢</span>
+            <div class="teacher-box teacher-box--locked">
+              <strong>White-Box Teacher</strong>
+              <span><i>v</i><sub>T</sub>(<i>s</i><sub>k</sub>, σ<sub>k</sub>) per state</span>
+            </div>
+          </div>
+          <p class="paradigm-caption">Queries teacher velocities along student-visited states (e.g., Dance-OPD)—mitigates exposure bias, but cannot learn from external image collections.</p>
+        </article>
+
+        <!-- (c) DaRo (Ours) -->
+        <article class="paradigm-card paradigm-card--daro">
+          <div class="paradigm-top">
+            <span class="paradigm-badge paradigm-badge--daro">(c) Data-Aligned Rollout — DaRo (Ours)</span>
+            <span class="paradigm-ok">Unpaired Target Images Only</span>
+          </div>
+          <div class="daro-dual-strip">
+            <div class="rollout-strip">
+              <div class="state-thumb">
+                <img src="./assets/method/rollout_high.webp" alt="Student initial noise" loading="lazy" />
+                <span>Student <i>s</i><sub>0</sub></span>
+              </div>
+              <span class="strip-arrow" aria-hidden="true">→</span>
+              <div class="state-thumb state-thumb--focus-daro">
+                <img src="./assets/method/rollout_mid.webp" alt="Student state s1" loading="lazy" />
+                <span>Student <i>s</i><sub>1</sub></span>
+              </div>
+              <span class="strip-arrow" aria-hidden="true">→</span>
+              <div class="state-thumb state-thumb--focus-daro">
+                <img src="./assets/method/rollout_low.webp" alt="Student state sk" loading="lazy" />
+                <span>Student <i>s</i><sub>k</sub></span>
+              </div>
+              <span class="strip-arrow" aria-hidden="true">→</span>
+              <div class="state-thumb state-thumb--focus-daro">
+                <img src="./assets/method/rollout_clean.webp" alt="Student final output sK" loading="lazy" />
+                <span>Student <i>s</i><sub>K</sub></span>
+              </div>
+            </div>
+
+            <div class="corridor-connectors" aria-hidden="true">
+              <span></span>
+              <span class="loss-pill">ℓ<sub>1</sub></span>
+              <span class="loss-pill">ℓ<sub>k</sub></span>
+              <span class="loss-pill">ℓ<sub>K</sub></span>
+            </div>
+
+            <div class="rollout-strip rollout-strip--target">
+              <div class="teacher-box teacher-box--data">
+                <strong>No Teacher Model</strong>
+                <span>Forward-noised target data</span>
+              </div>
+              <span class="strip-arrow" aria-hidden="true">←</span>
+              <div class="state-thumb">
+                <img src="./assets/method/target_mid.webp" alt="Target image noised to sigma 1" loading="lazy" />
+                <span>Target <i>y</i><sub>1</sub></span>
+              </div>
+              <span class="strip-arrow" aria-hidden="true">←</span>
+              <div class="state-thumb">
+                <img src="./assets/method/target_low.webp" alt="Target image noised to sigma k" loading="lazy" />
+                <span>Target <i>y</i><sub>k</sub></span>
+              </div>
+              <span class="strip-arrow" aria-hidden="true">←</span>
+              <div class="state-thumb">
+                <img src="./assets/method/target_clean.webp" alt="Unpaired clean target images" loading="lazy" />
+                <span>Target Images <i>x</i></span>
+              </div>
+            </div>
+          </div>
+          <p class="paradigm-caption">Forward-noises unpaired target images to every rollout level σ<sub>k</sub>, matching student and target patch-token distributions step by step with stop-gradient isolation.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 3. DaRo 3-STAGE ARCHITECTURE (VECTOR VISUAL DIAGRAM) ==================== -->
+    <section class="method-block" aria-labelledby="arch-heading">
+      <div class="section-header">
+        <span class="section-kicker">Method Architecture</span>
+        <h2 id="arch-heading" class="section-title">How DaRo Aligns Rollouts to Data</h2>
+        <p class="section-desc">
+          Three tightly coupled ideas answer <strong>where</strong> to supervise rollouts, <strong>what</strong> representation bridges unpaired samples, and <strong>how</strong> to align distributions without mode collapse.
+        </p>
+      </div>
+
+      <div class="arch-diagram-card">
+        <svg class="arch-svg" viewBox="0 0 1200 410" role="img" aria-label="Three-stage architecture diagram of DaRo: Distribution Corridor, Frozen Observer Token Bags, and Energy Distance">
+          <defs>
+            <linearGradient id="corridorGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#2dd498" stop-opacity="0.08" />
+              <stop offset="55%" stop-color="#2dd498" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#4da3ff" stop-opacity="0.26" />
+            </linearGradient>
+            <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#58a8ff" />
+            </marker>
+            <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#38d6a0" />
+            </marker>
+            <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#949eb2" />
+            </marker>
+          </defs>
+
+          <!-- Panel Dividers -->
+          <line x1="396" y1="24" x2="396" y2="386" stroke="#22293a" stroke-dasharray="5 5" />
+          <line x1="812" y1="24" x2="812" y2="386" stroke="#22293a" stroke-dasharray="5 5" />
+
+          <!-- ===== PANEL (a): DISTRIBUTION CORRIDOR ===== -->
+          <text x="24" y="36" fill="#f5f7fb" font-size="15.5" font-weight="700">(a) Distribution Corridor Along Rollout</text>
+          <text x="24" y="57" fill="#949eb2" font-size="12">Forward-noised target latents define reference marginals q¹…qᴷ</text>
+
+          <!-- Funnel / Corridor Band -->
+          <path d="M46,96 C155,112 255,134 352,144 L352,266 C255,276 155,298 46,314 Z" fill="url(#corridorGrad)" stroke="#38d6a0" stroke-opacity="0.45" stroke-width="1.4" />
+
+          <!-- Vertical Sigma Slices -->
+          <line x1="46" y1="86" x2="46" y2="328" stroke="#333d54" stroke-width="1.2" />
+          <line x1="138" y1="98" x2="138" y2="316" stroke="#333d54" stroke-width="1.2" stroke-dasharray="3 3" />
+          <line x1="242" y1="114" x2="242" y2="300" stroke="#333d54" stroke-width="1.2" stroke-dasharray="3 3" />
+          <line x1="352" y1="126" x2="352" y2="286" stroke="#4da3ff" stroke-width="1.4" />
+
+          <!-- Student Rollout Trajectories with Stop-Grad Nodes -->
+          <path d="M46,138 L138,152 L242,164 L352,172" fill="none" stroke="#58a8ff" stroke-width="2" />
+          <path d="M46,192 L138,196 L242,202 L352,205" fill="none" stroke="#58a8ff" stroke-width="2" />
+          <path d="M46,258 L138,248 L242,240 L352,238" fill="none" stroke="#58a8ff" stroke-width="2" />
+
+          <!-- Stop-gradient gates -->
+          <g fill="#0c0f16" stroke="#eef2f9" stroke-width="1.6">
+            <circle cx="46" cy="138" r="4.2" /><circle cx="138" cy="152" r="4.5" /><circle cx="242" cy="164" r="4.5" /><circle cx="352" cy="172" r="4.8" stroke="#58a8ff" />
+            <circle cx="46" cy="192" r="4.2" /><circle cx="138" cy="196" r="4.5" /><circle cx="242" cy="202" r="4.5" /><circle cx="352" cy="205" r="4.8" stroke="#58a8ff" />
+            <circle cx="46" cy="258" r="4.2" /><circle cx="138" cy="248" r="4.5" /><circle cx="242" cy="240" r="4.5" /><circle cx="352" cy="238" r="4.8" stroke="#58a8ff" />
+          </g>
+
+          <!-- Step-local loss badges -->
+          <rect x="114" y="328" width="48" height="24" rx="6" fill="#131926" stroke="#38d6a0" stroke-opacity="0.55" />
+          <text x="138" y="344" fill="#d9e3f4" font-size="11.5" font-weight="600" text-anchor="middle">ℓ₁ (sg)</text>
+
+          <rect x="218" y="328" width="48" height="24" rx="6" fill="#131926" stroke="#38d6a0" stroke-opacity="0.55" />
+          <text x="242" y="344" fill="#d9e3f4" font-size="11.5" font-weight="600" text-anchor="middle">ℓₖ (sg)</text>
+
+          <rect x="328" y="328" width="48" height="24" rx="6" fill="#131926" stroke="#58a8ff" stroke-opacity="0.7" />
+          <text x="352" y="344" fill="#eef4ff" font-size="11.5" font-weight="600" text-anchor="middle">ℓᴷ</text>
+
+          <text x="46" y="378" fill="#8e97aa" font-size="11.5" text-anchor="middle">σ₀ = 1</text>
+          <text x="138" y="378" fill="#8e97aa" font-size="11.5" text-anchor="middle">σ₁</text>
+          <text x="242" y="378" fill="#8e97aa" font-size="11.5" text-anchor="middle">σₖ</text>
+          <text x="352" y="378" fill="#eef2f9" font-size="11.5" font-weight="600" text-anchor="middle">σᴷ = 0</text>
+
+          <!-- ===== PANEL (b): FROZEN OBSERVER TOKEN BAGS ===== -->
+          <text x="422" y="36" fill="#f5f7fb" font-size="15.5" font-weight="700">(b) Patch-Token Bags via Frozen Observer</text>
+          <text x="422" y="57" fill="#949eb2" font-size="12">L2-normalized patch tokens pooled across N rollouts &amp; M target images</text>
+
+          <!-- Student Latents Grid -->
+          <rect x="426" y="102" width="66" height="66" rx="8" fill="#111a2c" stroke="#58a8ff" stroke-width="1.4" />
+          <g fill="#58a8ff" fill-opacity="0.42">
+            <rect x="434" y="110" width="22" height="22" rx="3" /><rect x="462" y="110" width="22" height="22" rx="3" fill-opacity="0.7" />
+            <rect x="434" y="138" width="22" height="22" rx="3" fill-opacity="0.65" /><rect x="462" y="138" width="22" height="22" rx="3" />
+          </g>
+          <text x="459" y="186" fill="#8ebfff" font-size="11" font-weight="600" text-anchor="middle">Student ŝₖ</text>
+
+          <!-- Target Latents Grid -->
+          <rect x="426" y="236" width="66" height="66" rx="8" fill="#0f231e" stroke="#38d6a0" stroke-width="1.4" />
+          <g fill="#38d6a0" fill-opacity="0.42">
+            <rect x="434" y="244" width="22" height="22" rx="3" fill-opacity="0.72" /><rect x="462" y="244" width="22" height="22" rx="3" />
+            <rect x="434" y="272" width="22" height="22" rx="3" /><rect x="462" y="272" width="22" height="22" rx="3" fill-opacity="0.68" />
+          </g>
+          <text x="459" y="320" fill="#6ee7b7" font-size="11" font-weight="600" text-anchor="middle">Noised Tgt yₖ</text>
+
+          <!-- Frozen VAE Decoder Pillar -->
+          <line x1="496" y1="135" x2="528" y2="135" stroke="#949eb2" stroke-width="1.5" marker-end="url(#arrowMuted)" />
+          <line x1="496" y1="269" x2="528" y2="269" stroke="#949eb2" stroke-width="1.5" marker-end="url(#arrowMuted)" />
+          <rect x="534" y="92" width="46" height="222" rx="10" fill="#151b28" stroke="#334059" stroke-width="1.3" />
+          <text x="557" y="203" fill="#dce4f5" font-size="12.5" font-weight="600" text-anchor="middle" transform="rotate(-90 557 203)">Frozen VAE Decoder 𝒟 ❄</text>
+
+          <!-- Frozen Observer Pillar -->
+          <line x1="582" y1="135" x2="614" y2="135" stroke="#949eb2" stroke-width="1.5" marker-end="url(#arrowMuted)" />
+          <line x1="582" y1="269" x2="614" y2="269" stroke="#949eb2" stroke-width="1.5" marker-end="url(#arrowMuted)" />
+          <rect x="620" y="92" width="52" height="222" rx="10" fill="#172033" stroke="#4d648d" stroke-width="1.4" />
+          <text x="646" y="203" fill="#eef4ff" font-size="12.5" font-weight="700" text-anchor="middle" transform="rotate(-90 646 203)">Frozen Observer ϕ (DINOv2) ❄</text>
+
+          <!-- Pooled Token Bags X_k and Y_k -->
+          <line x1="674" y1="135" x2="704" y2="135" stroke="#58a8ff" stroke-width="1.6" marker-end="url(#arrowBlue)" />
+          <line x1="674" y1="269" x2="704" y2="269" stroke="#38d6a0" stroke-width="1.6" marker-end="url(#arrowGreen)" />
+
+          <rect x="710" y="94" width="84" height="84" rx="16" fill="#101b2e" stroke="#58a8ff" stroke-dasharray="4 3" stroke-width="1.4" />
+          <g fill="#58a8ff">
+            <rect x="726" y="112" width="12" height="12" rx="3" /><rect x="748" y="108" width="12" height="12" rx="3" /><rect x="768" y="118" width="12" height="12" rx="3" />
+            <rect x="722" y="136" width="12" height="12" rx="3" /><rect x="745" y="134" width="12" height="12" rx="3" /><rect x="765" y="144" width="12" height="12" rx="3" />
+            <rect x="735" y="156" width="12" height="12" rx="3" /><rect x="756" y="158" width="12" height="12" rx="3" />
+          </g>
+          <text x="752" y="195" fill="#8ebfff" font-size="11.5" font-weight="700" text-anchor="middle">Bag Xₖ</text>
+
+          <rect x="710" y="226" width="84" height="84" rx="16" fill="#0e241f" stroke="#38d6a0" stroke-dasharray="4 3" stroke-width="1.4" />
+          <g fill="#38d6a0">
+            <rect x="724" y="242" width="12" height="12" rx="3" /><rect x="748" y="239" width="12" height="12" rx="3" /><rect x="767" y="248" width="12" height="12" rx="3" />
+            <rect x="728" y="266" width="12" height="12" rx="3" /><rect x="751" y="264" width="12" height="12" rx="3" /><rect x="768" y="274" width="12" height="12" rx="3" />
+            <rect x="738" y="288" width="12" height="12" rx="3" /><rect x="759" y="289" width="12" height="12" rx="3" />
+          </g>
+          <text x="752" y="328" fill="#6ee7b7" font-size="11.5" font-weight="700" text-anchor="middle">Bag Yₖ</text>
+
+          <text x="610" y="376" fill="#8e97aa" font-size="11.2" text-anchor="middle">Spatial positions &amp; image pairings discarded — full-image context per token</text>
+
+          <!-- ===== PANEL (c): ENERGY DISTANCE ALIGNMENT ===== -->
+          <text x="838" y="36" fill="#f5f7fb" font-size="15.5" font-weight="700">(c) Unbiased Token Energy Distance</text>
+          <text x="838" y="57" fill="#949eb2" font-size="12">ℓₖ(Xₖ, Yₖ) = 2 d̄(Xₖ, Yₖ)  −  d̄(Xₖ, Xₖ)  −  const.</text>
+
+          <rect x="838" y="84" width="338" height="196" rx="14" fill="#101521" stroke="#283248" stroke-width="1.3" />
+          <text x="854" y="108" fill="#949eb2" font-size="11.5" font-weight="600">Normalized Patch-Token Feature Sphere</text>
+
+          <!-- Target Modes (Green Squares) -->
+          <g fill="#38d6a0" fill-opacity="0.88">
+            <rect x="882" y="132" width="13" height="13" rx="3" /><rect x="904" y="122" width="13" height="13" rx="3" /><rect x="894" y="150" width="13" height="13" rx="3" />
+            <rect x="1088" y="126" width="13" height="13" rx="3" /><rect x="1112" y="138" width="13" height="13" rx="3" /><rect x="1096" y="152" width="13" height="13" rx="3" />
+            <rect x="988" y="232" width="13" height="13" rx="3" /><rect x="1012" y="240" width="13" height="13" rx="3" /><rect x="1002" y="218" width="13" height="13" rx="3" />
+          </g>
+
+          <!-- Student Tokens (Blue Circles/Squares) + Attraction & Repulsion Arrows -->
+          <g stroke="#38d6a0" stroke-width="1.6" marker-end="url(#arrowGreen)">
+            <line x1="958" y1="168" x2="914" y2="144" />
+            <line x1="1038" y1="168" x2="1082" y2="144" />
+            <line x1="1000" y1="196" x2="1002" y2="215" />
+          </g>
+          <g stroke="#58a8ff" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arrowBlue)">
+            <line x1="992" y1="176" x2="968" y2="170" />
+            <line x1="1008" y1="176" x2="1032" y2="170" />
+          </g>
+          <g fill="#58a8ff" stroke="#eef4ff" stroke-width="1">
+            <circle cx="962" cy="170" r="6" />
+            <circle cx="1000" cy="178" r="6" />
+            <circle cx="1036" cy="170" r="6" />
+            <circle cx="1000" cy="194" r="6" />
+          </g>
+
+          <!-- Mini comparison badges at bottom of Panel C -->
+          <rect x="838" y="296" width="162" height="78" rx="10" fill="#0e221d" stroke="#38d6a0" stroke-opacity="0.55" />
+          <text x="919" y="320" fill="#6ee7b7" font-size="12" font-weight="700" text-anchor="middle">Full Energy Distance</text>
+          <text x="919" y="340" fill="#c7d2e4" font-size="11" text-anchor="middle">Attract + Repel covers</text>
+          <text x="919" y="356" fill="#c7d2e4" font-size="11" text-anchor="middle">all target modes</text>
+
+          <rect x="1014" y="296" width="162" height="78" rx="10" fill="#231715" stroke="#f59e62" stroke-opacity="0.55" />
+          <text x="1095" y="320" fill="#f7b27d" font-size="12" font-weight="700" text-anchor="middle">Attraction Only</text>
+          <text x="1095" y="340" fill="#c7d2e4" font-size="11" text-anchor="middle">Collapses onto mean</text>
+          <text x="1095" y="356" fill="#c7d2e4" font-size="11" text-anchor="middle">&amp; loses diversity</text>
+        </svg>
+      </div>
+
+      <!-- 3 Concise Formula & Concept Cards -->
+      <div class="method-pillars">
+        <div class="pillar-card">
+          <span class="pillar-num">01 · Corridor</span>
+          <h3>Step-Local Rollout Supervision</h3>
+          <p>
+            Target latents are forward-noised to every sampling level <code>yₖ = (1 − σₖ)ℰ(x) + σₖε</code>. Evaluating <code>ℓₖ</code> on <code>ŝₖ = sg(sₖ₋₁) + (σₖ − σₖ₋₁)v_θ(sg(sₖ₋₁), σₖ₋₁, c)</code> supervises the full trajectory without backpropagating through earlier steps.
+          </p>
+        </div>
+        <div class="pillar-card">
+          <span class="pillar-num">02 · Observer</span>
+          <h3>Unpaired Patch-Token Bags</h3>
+          <p>
+            Early rollout steps already lock in coarse scene layout. Decoding states through frozen <code>𝒟</code> and extracting normalized Block-6 <strong>DINOv2</strong> tokens captures both local texture and global image context—requiring zero spatial pairing.
+          </p>
+        </div>
+        <div class="pillar-card">
+          <span class="pillar-num">03 · Objective</span>
+          <h3>Mode-Covering Energy Distance</h3>
+          <p>
+            Cross-bag attraction pulls student features toward target quality, while within-bag repulsion spreads student rollouts across target modes—preventing the shortcut hacking seen in GAN critics and RL rewards.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 2D DISTRIBUTION SHIFT COMPARISON ==================== -->
+    <section class="method-block" aria-labelledby="shift-heading">
+      <div class="section-header">
+        <span class="section-kicker">Empirical Analysis · Distribution Shifts</span>
+        <h2 id="shift-heading" class="section-title">Target-Specific Adaptation: DaRo vs. DMD2 vs. SFT</h2>
+        <p class="section-desc">
+          Starting from the same initialization, models are trained separately on the <strong>GPT-Image-2.5</strong> and <strong>Midjourney</strong> subsets of DaRo-MD and tracked in held-out SigLIP feature space (500 unseen prompts).
+        </p>
+      </div>
+
+      <figure class="dark-plot-card">
+        <div id="target-adaptation" aria-describedby="adaptation-note" hidden>
+          <div class="migration-controls">
+            <div class="migration-steps" role="group" aria-label="2D training checkpoints">
+                <button type="button" data-adaptation-step="0">Base</button>
+                <button type="button" data-adaptation-step="200">Checkpoint 1</button>
+                <button type="button" data-adaptation-step="400">Checkpoint 2</button>
+                <button type="button" data-adaptation-step="600">Checkpoint 3</button>
+                <button type="button" data-adaptation-step="800">Checkpoint 4</button>
+                <button type="button" data-adaptation-step="1000">Checkpoint 5</button>
+            </div>
+            <button type="button" id="adaptation-motion">Play</button>
+          </div>
+          <div class="adaptation-grid">
+            <div class="adaptation-panel">
+              <div class="adaptation-stage">
+                <img src="./assets/method/adaptation-daro.webp" alt="" width="560" height="509" loading="lazy" />
+                <canvas data-adaptation-plot="daro" width="560" height="509" role="img"
+                  aria-label="DaRo checkpoint trajectories toward GPT-Image-2.5 and Midjourney"></canvas>
+              </div>
+              <h3>(a) Qwen-Image-2.1 DaRo (Ours)</h3>
+            </div>
+            <div class="adaptation-panel">
+              <div class="adaptation-stage">
+                <img src="./assets/method/adaptation-dmd2.webp" alt="" width="560" height="509" loading="lazy" />
+                <canvas data-adaptation-plot="dmd2" width="560" height="509" role="img"
+                  aria-label="DMD2 checkpoint trajectories toward GPT-Image-2.5 and Midjourney"></canvas>
+              </div>
+              <h3>(b) Qwen-Image-2.1 DMD2</h3>
+            </div>
+            <div class="adaptation-panel">
+              <div class="adaptation-stage">
+                <img src="./assets/method/adaptation-sft.webp" alt="" width="560" height="509" loading="lazy" />
+                <canvas data-adaptation-plot="sft" width="560" height="509" role="img"
+                  aria-label="Turbo SFT checkpoint trajectories toward GPT-Image-2.5 and Midjourney"></canvas>
+              </div>
+              <h3>(c) Qwen-Image-2.1-Turbo SFT</h3>
+            </div>
+          </div>
+          <p id="adaptation-note" class="adaptation-note">
+            Sample clouds fade between checkpoints. Dashed student marginals appear at each run's final checkpoint.
+            The DMD2 runs end at Checkpoint 4 for GPT-Image and Checkpoint 3 for Midjourney.
+          </p>
+        </div>
+        <noscript>
+          <img
+            src="./assets/method/fig_shift_2d_dark.webp"
+            alt="Three-panel 2D KDE contour and checkpoint trajectory comparison of DaRo, DMD2, and Turbo SFT"
+            loading="lazy"
+          />
+        </noscript>
+        <figcaption class="plot-takeaways">
+          <div>
+            <strong class="accent-mj">(a) DaRo Decouples Cleanly:</strong>
+            Each student settles directly inside its own reference density—moving horizontally to GPT-Image-2.5 or vertically to Midjourney.
+          </div>
+          <div>
+            <strong>(b) DMD2 Remains Coupled:</strong>
+            Anchored by its frozen base-model real score, both runs follow nearly identical trajectories into the region between targets.
+          </div>
+          <div>
+            <strong class="text-warn">(c) Direct SFT Diverges:</strong>
+            Unpaired velocity regression on a few-step model pushes samples away from both target contours and degrades visual fidelity.
+          </div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ==================== 5. CORRIDOR MARGINALS & ABLATION ==================== -->
+    <section class="method-block" aria-labelledby="corridor-heading">
+      <div class="section-header">
+        <span class="section-kicker">Ablation Study · Why Stepwise Corridor Matters</span>
+        <h2 id="corridor-heading" class="section-title">Tracking the Target Corridor Across Noise Levels</h2>
+        <p class="section-desc">
+          Supervising every intermediate rollout marginal guides trajectories into the reference corridor early—whereas backpropagating a terminal image loss through all 8 steps leaves intermediate states stranded near initialization.
+        </p>
+      </div>
+
+      <div class="corridor-visual-stack">
+        <figure class="dark-plot-card">
+          <img
+            src="./assets/method/fig_corridor_violin_dark.webp"
+            alt="Split violin plot comparing forward-noised target marginals against Qwen-Image Base and DaRo rollout marginals"
+            loading="lazy"
+          />
+          <figcaption>
+            <strong>Marginal Alignment Along Rollout:</strong> Split violins compare forward-noised target data (gray, left) against model rollout states (right). As target marginals narrow toward σ = 0, Base stays overly broad while DaRo closely matches both mode and spread.
+          </figcaption>
+        </figure>
+
+        <figure class="dark-plot-card">
+          <img
+            src="./assets/method/fig_corridor_ablation_dark.webp"
+            alt="Corridor trajectory comparison between stepwise DaRo and terminal-only w/o corridor variant"
+            loading="lazy"
+          />
+          <figcaption>
+            <strong>Stepwise Corridor vs. Terminal Full-Rollout Backprop:</strong> With the Distribution Corridor (left), intermediate states climb steadily along the reference mean (inset σ: 1.0 → 0.3). Without the corridor (right), intermediate states stay flat at zero and final outputs fall short of the target band.
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Compact Ablation Table (Table 3 from Paper) -->
+      <div class="arena-table-wrap ablation-wrap" tabindex="0" role="region" aria-label="Component and reference data ablations">
+        <table class="arena-table bench-table">
+          <thead>
+            <tr>
+              <th>Ablation Group</th>
+              <th>Method Variant (Qwen-Image-2.1, 8 Steps)</th>
+              <th>Supervision Data</th>
+              <th>FD<sub>SigLIP2</sub> ↓</th>
+              <th>CMMD ↓</th>
+              <th>Recovered Shift Gap ↑</th>
+              <th>HPSv3 ↑</th>
+              <th>DPG ↑</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-group" rowspan="5">(a) Components<br />vs. GPT-Image-2.0</td>
+              <th scope="row">Base (40 Steps, Start Point)</th>
+              <td>–</td><td>26.76</td><td>13.50</td><td>0.0%*</td><td>8.58</td><td>85.47</td>
+            </tr>
+            <tr>
+              <th scope="row">Init (8 Steps, Untrained)</th>
+              <td>–</td><td>27.50</td><td>16.03</td><td>16.41%</td><td>8.49</td><td>82.10</td>
+            </tr>
+            <tr class="row-daro">
+              <th scope="row">DaRo (Full Method)</th>
+              <td>GPT-Image-2.0</td><td><strong>21.72</strong></td><td>13.52</td><td><strong>62.73%</strong></td><td><strong>9.70</strong></td><td><strong>85.68</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">w/o Distribution Corridor (Terminal Loss)</th>
+              <td>GPT-Image-2.0</td><td>25.74</td><td>15.58</td><td>32.80%</td><td>8.89</td><td>84.63</td>
+            </tr>
+            <tr>
+              <th scope="row">w/o External Target Data (Self 40-Step)</th>
+              <td>Self</td><td>26.27</td><td>16.87</td><td>11.44%</td><td>8.84</td><td>84.78</td>
+            </tr>
+
+            <tr class="group-divider">
+              <td class="cell-group" rowspan="2">(b) Target Transfer<br />(Same-Source Held-Out)</td>
+              <th scope="row">DaRo (GPT-Image-2.5 Target)</th>
+              <td>GPT-Image-2.5</td><td>23.21</td><td>14.23</td><td>65.11%</td><td><strong>9.93</strong></td><td>84.32</td>
+            </tr>
+            <tr class="row-daro">
+              <th scope="row">DaRo (Midjourney Target)</th>
+              <td>Midjourney</td><td><strong>19.46</strong></td><td><strong>11.69</strong></td><td><strong>70.50%</strong></td><td>8.88</td><td>85.36</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="./assets/distribution-migration-data.js" defer></script>
+  <script src="./assets/method/target-adaptation-data.js" defer></script>
+  <script src="./method-checkpoints.js" defer></script>
+  <script src="./method-migration.js" defer></script>
+  <script src="./target-adaptation.js" defer></script>
+</body>
+</html>

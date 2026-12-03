@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaRo — The True Teacher Is Data: Matching Diffusion Rollouts to Data Distributions</title>
+  <meta
+    name="description"
+    content="Official project page for DaRo (Data-aligned Rollout Distribution Matching): post-training diffusion models directly from unpaired target images."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Subtle ambient radial lighting (GPT Blue + Midjourney Emerald) -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--blue"></div>
+    <div class="ambient-orb ambient-orb--emerald"></div>
+  </div>
+
+  <main class="page-shell">
+    <!-- ==================== HERO HEADER ==================== -->
+    <header class="hero">
+      <nav class="project-tabs" aria-label="Project pages">
+        <a class="project-tab" href="./index.html" aria-current="page">Overview</a>
+        <a class="project-tab" href="./method.html">Method</a>
+        <a class="project-tab" href="./leaderboard.html">User Study</a>
+      </nav>
+
+      <h1 class="paper-title">
+        <span class="title-lead">The True Teacher Is Data:</span>
+        <span class="title-sub">Matching Diffusion Rollouts to Data Distributions</span>
+      </h1>
+
+      <!-- Authors and Affiliations -->
+      <div class="authors-block" aria-label="Authors and Affiliations">
+        <ul class="author-list">
+          <li>
+            <a href="https://openreview.net/profile?id=~Zeyu_Jiang4" target="_blank" rel="noopener noreferrer">Zeyu Jiang</a><sup>1,2</sup>
+          </li>
+          <li>
+            <a href="https://openreview.net/profile?id=~Lai_Man_Po1" target="_blank" rel="noopener noreferrer">Lai Man Po</a><sup>1,*</sup>
+          </li>
+          <li>
+            <a href="https://openreview.net/profile?id=~YuyingHao1" target="_blank" rel="noopener noreferrer">YuyingHao</a><sup>2</sup>
+          </li>
+          <li>
+            <a href="https://openreview.net/profile?id=~Xinlong_Sun2" target="_blank" rel="noopener noreferrer">Xinlong Sun</a><sup>2,*</sup>
+          </li>
+          <li>
+            <a href="https://openreview.net/profile?id=~XUYUAN_XU1" target="_blank" rel="noopener noreferrer">Xuyuan Xu</a><sup>3</sup>
+          </li>
+          <li>
+            <a href="https://openreview.net/profile?id=~Guoping_Gong3" target="_blank" rel="noopener noreferrer">Guoping Gong</a><sup>3</sup>
+          </li>
+          <li>
+            <a href="https://openreview.net/profile?id=~Yexin_Wang3" target="_blank" rel="noopener noreferrer">Yexin Wang</a><sup>3</sup>
+          </li>
+          <li>
+            <a href="https://openreview.net/profile?id=~Xi_Chen21" target="_blank" rel="noopener noreferrer">Xi Chen</a><sup>2,&dagger;</sup>
+          </li>
+        </ul>
+
+        <ul class="affiliation-list">
+          <li><sup>1</sup>City University of Hong Kong</li>
+          <li><sup>2</sup>Tencent Video</li>
+          <li><sup>3</sup>Magic Light Inc.</li>
+        </ul>
+        <ul class="affiliation-list" aria-label="Author Roles">
+          <li><sup>*</sup> Corresponding authors</li>
+          <li><sup>&dagger;</sup> Project leader</li>
+        </ul>
+      </div>
+
+      <!-- Resource Links: arXiv, GitHub, Hugging Face (Models), HF Dataset -->
+      <nav class="resource-links" aria-label="Project Resources">
+        <a
+          class="resource-btn"
+          href="#arxiv"
+          data-coming-soon="arXiv paper link will be updated upon public release."
+        >
+          <span class="btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5.2 4.5L18.8 19.5M18.8 4.5L5.2 19.5"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+              />
+              <path
+                d="M9.2 4.5H5.2V8.5M14.8 19.5H18.8V15.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                opacity="0.7"
+              />
+            </svg>
+          </span>
+          <span class="btn-label">arXiv</span>
+        </a>
+
+        <a
+          class="resource-btn resource-btn--primary"
+          href="https://github.com/baojudezeze/DaRo"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+              />
+            </svg>
+          </span>
+          <span class="btn-label">GitHub</span>
+        </a>
+
+        <a
+          class="resource-btn"
+          href="#hf-models"
+          data-coming-soon="Hugging Face model checkpoints will be linked here soon."
+        >
+          <span class="btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
+              <circle cx="9" cy="10.2" r="1.2" fill="currentColor" />
+              <circle cx="15" cy="10.2" r="1.2" fill="currentColor" />
+              <path
+                d="M8.5 14.2c.85 1.45 2.05 2.15 3.5 2.15s2.65-.7 3.5-2.15"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span class="btn-label">Hugging Face</span>
+        </a>
+
+        <a
+          class="resource-btn"
+          href="#hf-dataset"
+          data-coming-soon="DaRo-MD (360K multi-distribution dataset) Hugging Face page coming soon."
+        >
+          <span class="btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <ellipse cx="12" cy="6" rx="7.5" ry="3" stroke="currentColor" stroke-width="1.8" />
+              <path
+                d="M4.5 6v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V6"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <path
+                d="M4.5 12v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+            </svg>
+          </span>
+          <span class="btn-label">HF Dataset</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- ==================== 1. HERO INTERACTIVE SHOWCASE ==================== -->
+    <section class="showcase-section" aria-labelledby="showcase-heading">
+      <div class="section-header">
+        <h2 id="showcase-heading" class="showcase-title">
+          Generate like <span class="accent-gpt">GPT</span> or <span class="accent-mj">MJ</span>
+        </h2>
+        <p class="showcase-subtitle" tabindex="0">Slide to compare the original <strong>Base Model</strong> (left) with <strong>DaRo</strong> post-training (right) on the same prompt and 8-step sampling budget.</p>
+      </div>
+
+      <!-- Interactive Before / After Split Stage -->
+      <div class="compare-card">
+        <div
+          id="compare-stage"
+          class="compare-stage"
+          style="--split: 50%;"
+          role="slider"
+          tabindex="0"
+          aria-label="Comparison slider between Base Model image on the left and DaRo trained image on the right"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="50"
+        >
+          <!-- Right Layer: DaRo Output -->
+          <img
+            id="img-daro"
+            class="compare-img compare-img--after"
+            src="./assets/compare/0002-daro.png"
+            alt="Image generated after DaRo post-training"
+            draggable="false"
+          />
+
+          <!-- Left Clipped Layer: Base Model Output -->
+          <div class="compare-before-clip">
+            <img
+              id="img-base"
+              class="compare-img compare-img--before"
+              src="./assets/compare/0002-base.png"
+              alt="Original image generated by Base Model"
+              draggable="false"
+            />
+          </div>
+
+          <!-- Top-Left Badge (Base Model) -->
+          <div id="badge-left" class="stage-badge stage-badge--left">
+            <span class="badge-tag">Base Model</span>
+            <span id="label-base-model" class="badge-detail">HunyuanImage-3.0-Distil · 8 Steps</span>
+          </div>
+
+          <!-- Top-Right Badge (DaRo Model) -->
+          <div id="badge-right" class="stage-badge stage-badge--right" data-target="gpt">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <span class="badge-tag">DaRo</span>
+            <span id="label-daro-model" class="badge-detail">GPT-Image-2.0 Aligned · 8 Steps</span>
+          </div>
+
+          <!-- Draggable Vertical Divider Line + Handle -->
+          <div class="compare-divider" aria-hidden="true">
+            <div class="divider-line"></div>
+            <div class="divider-handle">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M9.5 7.5L5 12l4.5 4.5M14.5 7.5L19 12l-4.5 4.5"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Control & Curated GPT / MJ Scene Switcher -->
+        <div class="compare-toolbar">
+          <div class="scene-strip" id="scene-strip" role="tablist" aria-label="Select comparison example">
+            <button
+              type="button"
+              class="scene-chip is-active"
+              role="tab"
+              aria-selected="true"
+              data-index="0"
+            >
+              <img src="./assets/compare/0002-thumb.webp" alt="" />
+              <span class="chip-meta">
+                <span class="chip-title">Sunset Stop</span>
+                <span class="chip-target chip-target--gpt">GPT-2.0</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="scene-chip"
+              role="tab"
+              aria-selected="false"
+              data-index="1"
+            >
+              <img src="./assets/compare/0260-thumb.webp" alt="" />
+              <span class="chip-meta">
+                <span class="chip-title">Frozen Forest</span>
+                <span class="chip-target chip-target--gpt">GPT-2.0</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="scene-chip"
+              role="tab"
+              aria-selected="false"
+              data-index="2"
+            >
+              <img src="./assets/compare/0370-thumb.webp" alt="" />
+              <span class="chip-meta">
+                <span class="chip-title">Two Mugs</span>
+                <span class="chip-target chip-target--gpt">GPT-2.0</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="scene-chip"
+              role="tab"
+              aria-selected="false"
+              data-index="3"
+            >
+              <img src="./assets/compare/0093-thumb.webp" alt="" />
+              <span class="chip-meta">
+                <span class="chip-title">Library Portrait</span>
+                <span class="chip-target chip-target--gpt">GPT-2.0</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="scene-chip"
+              role="tab"
+              aria-selected="false"
+              data-index="4"
+            >
+              <img src="./assets/compare/0410-thumb.webp" alt="" />
+              <span class="chip-meta">
+                <span class="chip-title">Lamplit Study</span>
+                <span class="chip-target chip-target--gpt">GPT-2.0</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="scene-chip"
+              role="tab"
+              aria-selected="false"
+              data-index="5"
+            >
+              <img src="./assets/compare/0165-thumb.webp" alt="" />
+              <span class="chip-meta">
+                <span class="chip-title">Platform Smile</span>
+                <span class="chip-target chip-target--gpt">GPT-2.0</span>
+              </span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="toggle-sweep"
+            class="sweep-toggle is-sweeping"
+            aria-pressed="true"
+            title="Toggle automatic divider motion"
+          >
+            <span class="sweep-indicator" aria-hidden="true"></span>
+            <span id="sweep-label">Auto Sweep</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. CORE OVERVIEW & KEY HIGHLIGHTS ==================== -->
+    <section class="content-section" aria-labelledby="overview-heading">
+      <div class="overview-grid">
+        <div class="overview-lead-card">
+          <span class="section-kicker">Overview</span>
+          <h2 id="overview-heading" class="section-title">Online Post-Training Directly from Unpaired Target Images</h2>
+          <p class="overview-prose">
+            Standard diffusion post-training relies on teacher scores or intermediate predictions, yet these internal signals are inaccessible in black-box generators and confine the student to the teacher's distribution.
+            <strong>DaRo</strong> (<em>Data-aligned Rollout Distribution Matching</em>) instead derives supervision solely from <strong>target images</strong>. It constructs a <strong>Distribution Corridor</strong> by forward-noising target images to each rollout noise level and minimizes the <strong>energy distance</strong> between patch-token distributions from a frozen visual <strong>Observer</strong>, keeping gradients local to each step.
+          </p>
+          <div class="overview-cta-row">
+            <a class="inline-cta" href="./method.html">Explore Method &amp; Distribution Corridor <span aria-hidden="true">→</span></a>
+            <a class="inline-cta inline-cta--muted" href="./leaderboard.html">View Arena Leaderboard <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+
+        <div class="stat-bento">
+          <div class="stat-card">
+            <span class="stat-value accent-gpt">No Teacher Model</span>
+            <span class="stat-title">Black-Box &amp; Real-Data Ready</span>
+            <p class="stat-desc">Learns directly from black-box outputs (GPT, MJ) or real photos to surpass base-model priors. no teacher weights, score models, or GAN-based critics.</p>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value accent-mj">Higher Realism</span>
+            <span class="stat-title">COCO-10K &amp; DPG-Bench</span>
+            <p class="stat-desc">With 8-step sampling budget, DaRo improves fidelity on COCO-10K and target distribution alignment on DPG-Bench across <strong>6B-80B</strong> backbones.</p>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">86.5%</span>
+            <span class="stat-title">Mode Coverage Retained</span>
+            <p class="stat-desc">DaRo preserves the base model's generative diversity in 8 steps while helping avoid the narrow local optima of RL and the distillation collapse in DMD series.</p>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value accent-gpt">62.5× Faster</span>
+            <span class="stat-title">ImageNet-1K 256² (4 Steps)</span>
+            <p class="stat-desc">Post-trained on real ImageNet images, SiT-XL/2-DaRo improves FID and Inception Score over its base model with 4 vs. 250 unguided steps.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. VISUAL GALLERY ACROSS TARGET DISTRIBUTIONS ==================== -->
+    <section class="content-section" aria-labelledby="gallery-heading">
+      <div class="section-header section-header--split">
+        <div>
+          <span class="section-kicker">Visual Results</span>
+          <h2 id="gallery-heading" class="section-title">Adapting Beyond the Base Distribution</h2>
+          <p class="section-desc">Few-step generators after 1-epoch DaRo post-training across HunyuanImage-3.0-Instruct-Distil, Qwen-Image-2.1, Qwen-Image, and Z-Image.</p>
+        </div>
+        <div class="filter-pills" role="tablist" aria-label="Filter gallery by supervision source">
+          <button type="button" class="filter-pill is-active" data-gallery-filter="all" role="tab" aria-selected="true">All Samples</button>
+          <button type="button" class="filter-pill" data-gallery-filter="gpt" role="tab" aria-selected="false">GPT-Aligned</button>
+          <button type="button" class="filter-pill" data-gallery-filter="mj" role="tab" aria-selected="false">Midjourney-Aligned</button>
+        </div>
+      </div>
+
+      <div class="gallery-bento" id="gallery-grid">
+        <figure class="gallery-item gallery-item--wide" data-source="gpt">
+          <img src="./assets/gallery/gpt_night_street.webp" alt="Diners at outdoor tables beneath warm string lights on a city street at night" loading="lazy" />
+          <figcaption>
+            <span class="gal-badge gal-badge--gpt">GPT-Image-2.5</span>
+            <span class="gal-meta">Qwen-Image-2.1-Turbo DaRo · Outdoor dining under warm string lights</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item" data-source="gpt">
+          <img src="./assets/gallery/gpt_metropolis.webp" alt="Pyramid foreground with crisp skyline and snow peak" loading="lazy" />
+          <figcaption>
+            <span class="gal-badge gal-badge--gpt">GPT-Image-2.5</span>
+            <span class="gal-meta">Qwen-Image-2.1 DaRo · Architectural clarity &amp; atmospheric depth</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item" data-source="mj">
+          <img src="./assets/gallery/mj_storm_vessel.webp" alt="Weathered wooden ship crashing through stormy waves" loading="lazy" />
+          <figcaption>
+            <span class="gal-badge gal-badge--mj">Midjourney</span>
+            <span class="gal-meta">Qwen-Image-2.1 DaRo · Dramatic ocean spray &amp; timber grain</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item" data-source="mj">
+          <img src="./assets/gallery/golden_meadow.webp" alt="Backlit wildflowers in warm evening meadow" loading="lazy" />
+          <figcaption>
+            <span class="gal-badge gal-badge--mj">Midjourney</span>
+            <span class="gal-meta">Z-Image-Turbo DaRo · Optical bokeh &amp; backlit botanicals</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item gallery-item--wide" data-source="gpt">
+          <img src="./assets/gallery/seared_mushrooms.webp" alt="Macro seared mushrooms sizzling in cast-iron skillet" loading="lazy" />
+          <figcaption>
+            <span class="gal-badge gal-badge--gpt">GPT-Image-2.0</span>
+            <span class="gal-meta">HunyuanImage-3.0-Distil DaRo · Cast-iron specular oil &amp; gill micro-texture</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item" data-source="gpt">
+          <img src="./assets/gallery/gpt_sunlit_study.webp" alt="Man seated by sunlit window with warm dust motes" loading="lazy" />
+          <figcaption>
+            <span class="gal-badge gal-badge--gpt">GPT-Image-2.5</span>
+            <span class="gal-meta">Qwen-Image-2.1 DaRo · Natural window chiaroscuro &amp; knitwear</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item gallery-item--wide" data-source="mj">
+          <img src="./assets/gallery/medieval_cart.webp" alt="Wooden cart stacked with manuscripts on cobblestone street" loading="lazy" />
+          <figcaption>
+            <span class="gal-badge gal-badge--mj">Midjourney</span>
+            <span class="gal-meta">Qwen-Image DaRo · Layered paper edges &amp; medieval timber</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-item" data-source="mj">
+          <img src="./assets/gallery/mj_starfall.webp" alt="Lone traveler watching glowing embers under night sky" loading="lazy" />
+          <figcaption>
+            <span class="gal-badge gal-badge--mj">Midjourney</span>
+            <span class="gal-meta">Qwen-Image-2.1 DaRo · Night sky luminescence &amp; color grading</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SAMPLE DIVERSITY & MODE COVERAGE ==================== -->
+    <section class="content-section" aria-labelledby="diversity-heading">
+      <div class="section-header">
+        <span class="section-kicker">Mode Coverage</span>
+        <h2 id="diversity-heading" class="section-title">Quality Gains Without Diversity Collapse</h2>
+        <p class="section-desc">
+          Four matched random seeds per prompt on DPG-Bench. Official few-step distillation (Turbo) and RL post-training (GRPO) repeat compositions across seeds, whereas DaRo preserves rich variation in camera viewpoint, pose, and lighting.
+        </p>
+      </div>
+
+      <div class="diversity-showcase">
+        <div class="diversity-row-card">
+          <div class="diversity-row-header">
+            <span class="diversity-model-tag">Qwen-Image-2.1-Turbo (Official 8 Steps)</span>
+            <span class="diversity-stat diversity-stat--warn">DINO-Div −25.7% · Collision 28.3%</span>
+          </div>
+          <img
+            src="./assets/gallery/diversity_turbo_grid.webp"
+            alt="Four matched seeds from Qwen-Image-2.1-Turbo showing repeated poses and angles"
+            loading="lazy"
+          />
+        </div>
+
+        <div class="diversity-row-card diversity-row-card--daro">
+          <div class="diversity-row-header">
+            <span class="diversity-model-tag diversity-model-tag--daro">Qwen-Image-2.1-DaRo (Ours, 8 Steps)</span>
+            <span class="diversity-stat diversity-stat--good">DINO-Div +1.3% vs. Base · 86.5% Base Coverage</span>
+          </div>
+          <img
+            src="./assets/gallery/diversity_daro_grid.webp"
+            alt="Four matched seeds from Qwen-Image-2.1-DaRo showing diverse viewpoints, poses, and layouts"
+            loading="lazy"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. QUANTITATIVE BENCHMARKS ==================== -->
+    <section class="content-section" aria-labelledby="quant-heading">
+      <div class="section-header section-header--split">
+        <div>
+          <span class="section-kicker">Quantitative Evaluation</span>
+          <h2 id="quant-heading" class="section-title">Consistent Gains Across Four Model Families</h2>
+          <p class="section-desc">Evaluated on COCO-2014 val 10K, DPG-Bench (1,065 prompts × 4 seeds), Human Preference Arena, and ImageNet-1K 256×256.</p>
+        </div>
+        <div class="filter-pills" role="tablist" aria-label="Select benchmark table">
+          <button type="button" class="filter-pill is-active" data-bench-tab="t2i" role="tab" aria-selected="true">Main T2I (8 Steps)</button>
+          <button type="button" class="filter-pill" data-bench-tab="diversity" role="tab" aria-selected="false">Diversity &amp; Collapse</button>
+          <button type="button" class="filter-pill" data-bench-tab="imagenet" role="tab" aria-selected="false">ImageNet-1K (4 Steps)</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Main T2I Table -->
+      <div class="bench-panel is-active" data-bench-panel="t2i">
+        <div class="arena-table-wrap" tabindex="0" role="region" aria-label="Main text-to-image quantitative comparison">
+          <table class="arena-table bench-table">
+            <thead>
+              <tr>
+                <th>Family</th>
+                <th>Model</th>
+                <th>Steps</th>
+                <th>Size</th>
+                <th>FID ↓</th>
+                <th>CMMD ↓</th>
+                <th>HPSv3 ↑</th>
+                <th>DPG ↑</th>
+                <th>CLIP ↑</th>
+                <th>DINO ↑</th>
+                <th>SigLIP ↑</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-group" rowspan="3">HY-3.0</td>
+                <th scope="row">HY-3.0-Instruct-Distil</th>
+                <td>8</td><td>80B</td><td>28.25</td><td>11.01</td><td>10.43</td><td>85.41</td><td>29.51</td><td>66.75</td><td>82.61</td>
+              </tr>
+              <tr>
+                <th scope="row">HY-3.0-Instruct-Distil-SFT</th>
+                <td>8</td><td>80B</td><td>42.58</td><td>13.23</td><td>8.44</td><td>77.31</td><td>28.72</td><td>53.91</td><td>79.30</td>
+              </tr>
+              <tr class="row-daro">
+                <th scope="row">HY-3.0-Instruct-Distil-DaRo</th>
+                <td>8</td><td>80B</td><td><strong>24.41</strong></td><td><strong>9.09</strong></td><td><strong>12.06</strong></td><td><strong>87.23</strong></td><td><strong>30.00</strong></td><td><strong>71.18</strong></td><td><strong>86.57</strong></td>
+              </tr>
+
+              <tr class="group-divider">
+                <td class="cell-group" rowspan="4">Qwen-Image</td>
+                <th scope="row">Qwen-Image (Base)</th>
+                <td>50</td><td>20B</td><td>31.59</td><td>10.15</td><td>11.76</td><td><strong>88.60</strong></td><td>30.11</td><td>68.66</td><td>85.37</td>
+              </tr>
+              <tr>
+                <th scope="row">Qwen-Image-DMD2</th>
+                <td>8</td><td>20B</td><td>35.47</td><td>9.73</td><td>11.37</td><td>86.81</td><td><strong>30.24</strong></td><td>71.13</td><td>88.14</td>
+              </tr>
+              <tr>
+                <th scope="row">Qwen-Image-FD-loss</th>
+                <td>8</td><td>20B</td><td>60.64</td><td>14.20</td><td>6.71</td><td>70.52</td><td>27.73</td><td>55.34</td><td>76.84</td>
+              </tr>
+              <tr class="row-daro">
+                <th scope="row">Qwen-Image-DaRo</th>
+                <td>8</td><td>20B</td><td><strong>30.92</strong></td><td><strong>9.11</strong></td><td><strong>12.58</strong></td><td>87.56</td><td>29.56</td><td><strong>79.79</strong></td><td><strong>90.72</strong></td>
+              </tr>
+
+              <tr class="group-divider">
+                <td class="cell-group" rowspan="6">Qwen-2.1</td>
+                <th scope="row">Qwen-Image-2.1 (Ref Base)</th>
+                <td>40</td><td>7B</td><td>17.59</td><td>6.65</td><td>10.39</td><td>84.35</td><td>29.87</td><td>100*</td><td>100*</td>
+              </tr>
+              <tr>
+                <th scope="row">Qwen-Image-2.1-Turbo</th>
+                <td>8</td><td>7B</td><td>26.63</td><td>7.68</td><td>11.23</td><td>83.49</td><td>29.82</td><td>83.69</td><td>92.45</td>
+              </tr>
+              <tr>
+                <th scope="row">Qwen-Image-2.1-DMD2</th>
+                <td>8</td><td>7B</td><td>22.15</td><td>6.82</td><td>11.24</td><td>85.25</td><td>29.92</td><td>77.19</td><td>90.14</td>
+              </tr>
+              <tr>
+                <th scope="row">Qwen-Image-2.1-FD-loss</th>
+                <td>8</td><td>7B</td><td>18.13</td><td><strong>5.59</strong></td><td>9.05</td><td>84.41</td><td>29.93</td><td>82.81</td><td>92.01</td>
+              </tr>
+              <tr class="row-daro">
+                <th scope="row">Qwen-Image-2.1-DaRo</th>
+                <td>8</td><td>7B</td><td><strong>17.04</strong></td><td>5.93</td><td>10.45</td><td>84.43</td><td><strong>30.30</strong></td><td><strong>88.34</strong></td><td><strong>94.97</strong></td>
+              </tr>
+              <tr class="row-daro">
+                <th scope="row">Qwen-Image-2.1-Turbo-DaRo</th>
+                <td>8</td><td>7B</td><td>24.72</td><td>6.09</td><td><strong>11.84</strong></td><td><strong>85.40</strong></td><td>29.36</td><td>82.79</td><td>91.96</td>
+              </tr>
+
+              <tr class="group-divider">
+                <td class="cell-group" rowspan="7">Z-Image</td>
+                <th scope="row">Z-Image (Base)</th>
+                <td>50</td><td>6B</td><td><strong>15.81</strong></td><td>6.33</td><td>10.52</td><td>86.81</td><td>30.12</td><td>64.88</td><td>81.62</td>
+              </tr>
+              <tr>
+                <th scope="row">Z-Image-Turbo</th>
+                <td>8</td><td>6B</td><td>27.65</td><td>7.40</td><td>11.33</td><td>84.00</td><td>29.51</td><td>66.39</td><td>82.84</td>
+              </tr>
+              <tr>
+                <th scope="row">Z-Image-DMD2</th>
+                <td>8</td><td>6B</td><td>31.77</td><td>7.79</td><td>9.12</td><td>84.31</td><td>29.93</td><td>67.57</td><td>85.71</td>
+              </tr>
+              <tr>
+                <th scope="row">Z-Image-FD-loss</th>
+                <td>8</td><td>6B</td><td>29.41</td><td>8.16</td><td>7.85</td><td>80.65</td><td>29.20</td><td>55.44</td><td>79.39</td>
+              </tr>
+              <tr>
+                <th scope="row">Z-Image-Turbo-OPSD</th>
+                <td>8</td><td>6B</td><td>24.79</td><td>6.84</td><td>10.53</td><td>84.12</td><td><strong>30.29</strong></td><td>66.39</td><td>84.75</td>
+              </tr>
+              <tr class="row-daro">
+                <th scope="row">Z-Image-DaRo</th>
+                <td>8</td><td>6B</td><td>16.23</td><td>6.28</td><td>11.21</td><td><strong>87.10</strong></td><td>30.05</td><td>70.60</td><td>86.07</td>
+              </tr>
+              <tr class="row-daro">
+                <th scope="row">Z-Image-Turbo-DaRo</th>
+                <td>8</td><td>6B</td><td>24.19</td><td><strong>5.79</strong></td><td><strong>12.27</strong></td><td>85.14</td><td>29.38</td><td><strong>71.16</strong></td><td><strong>88.14</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">* Qwen-Image-2.1 series uses self-generated 40-step base samples as reference data; all other families are supervised by the GPT-Image-2.0 subset of DaRo-MD.</p>
+      </div>
+
+      <!-- Tab 2: Diversity & Mode Collapse -->
+      <div class="bench-panel" data-bench-panel="diversity" hidden>
+        <div class="arena-table-wrap" tabindex="0" role="region" aria-label="Sample diversity and mode coverage comparison">
+          <table class="arena-table bench-table">
+            <thead>
+              <tr>
+                <th>Benchmark</th>
+                <th>Method (Qwen-Image-2.1)</th>
+                <th>Steps</th>
+                <th>DINO-Div ↑</th>
+                <th>CLIP-Div ↑</th>
+                <th>LPIPS ↑</th>
+                <th>Vendi (1–4) ↑</th>
+                <th>Base Cov. ↑</th>
+                <th>Collision ↓</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-group" rowspan="5">COCO-2014<br />(200 × 4 seeds)</td>
+                <th scope="row">Base (Reference)</th>
+                <td>40</td><td>38.42</td><td>18.20</td><td>64.81</td><td>2.42</td><td>ref</td><td>0.00%</td>
+              </tr>
+              <tr>
+                <th scope="row">+ DMD2</th>
+                <td>8</td><td>35.74 (−7.0%)</td><td>16.35 (−10.2%)</td><td>64.88 (+0.1%)</td><td>2.32 (−4.0%)</td><td>64.25%</td><td>1.00%</td>
+              </tr>
+              <tr class="row-daro">
+                <th scope="row">+ DaRo (Ours)</th>
+                <td>8</td><td><strong>37.65 (−2.0%)</strong></td><td><strong>17.59 (−3.4%)</strong></td><td>61.56 (−5.0%)</td><td><strong>2.40 (−0.6%)</strong></td><td><strong>85.75%</strong></td><td><strong>0.00%</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">Official Turbo</th>
+                <td>8</td><td>29.93 (−22.1%)</td><td>14.45 (−20.6%)</td><td>60.00 (−7.4%)</td><td>2.10 (−13.1%)</td><td>71.88%</td><td>4.50%</td>
+              </tr>
+              <tr>
+                <th scope="row">Turbo + RL (Flow-GRPO)</th>
+                <td>8</td><td>15.17 (−60.5%)</td><td>10.54 (−42.1%)</td><td>49.70 (−23.3%)</td><td>1.59 (−34.3%)</td><td>65.38%</td><td>1.50%</td>
+              </tr>
+
+              <tr class="group-divider">
+                <td class="cell-group" rowspan="5">DPG-Bench<br />(300 × 4 seeds)</td>
+                <th scope="row">Base (Reference)</th>
+                <td>40</td><td>20.61</td><td>10.02</td><td>55.62</td><td>1.79</td><td>ref</td><td>11.67%</td>
+              </tr>
+              <tr>
+                <th scope="row">+ DMD2</th>
+                <td>8</td><td>20.86 (+1.2%)</td><td><strong>10.09 (+0.7%)</strong></td><td><strong>59.88 (+7.7%)</strong></td><td>1.80 (+0.4%)</td><td>53.67%</td><td><strong>10.33%</strong></td>
+              </tr>
+              <tr class="row-daro">
+                <th scope="row">+ DaRo (Ours)</th>
+                <td>8</td><td><strong>20.87 (+1.3%)</strong></td><td>10.07 (+0.5%)</td><td>53.84 (−3.2%)</td><td><strong>1.81 (+0.7%)</strong></td><td><strong>86.50%</strong></td><td>11.33%</td>
+              </tr>
+              <tr>
+                <th scope="row">Official Turbo</th>
+                <td>8</td><td>15.31 (−25.7%)</td><td>7.67 (−23.5%)</td><td>50.26 (−9.6%)</td><td>1.59 (−11.1%)</td><td>66.08%</td><td>28.33%</td>
+              </tr>
+              <tr>
+                <th scope="row">Turbo + RL (Flow-GRPO)</th>
+                <td>8</td><td>9.60 (−53.4%)</td><td>6.90 (−31.1%)</td><td>47.18 (−15.2%)</td><td>1.39 (−22.3%)</td><td>65.92%</td><td>19.67%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: ImageNet-1K 256x256 -->
+      <div class="bench-panel" data-bench-panel="imagenet" hidden>
+        <div class="arena-table-wrap" tabindex="0" role="region" aria-label="Class-conditional ImageNet-1K 256x256 results">
+          <table class="arena-table bench-table">
+            <thead>
+              <tr>
+                <th>Model (CFG = 1.0, 50K Samples)</th>
+                <th>Steps (NFE)</th>
+                <th>FID ↓</th>
+                <th>sFID ↓</th>
+                <th>IS ↑</th>
+                <th>Precision ↑</th>
+                <th>Recall ↑</th>
+                <th>FD<sub>SigLIP</sub> ↓</th>
+                <th>CMMD ↓</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">ADM</th>
+                <td>250</td><td>10.94</td><td>6.02</td><td>101.0</td><td>0.69</td><td>0.63</td><td>–</td><td>–</td>
+              </tr>
+              <tr>
+                <th scope="row">DiT-XL/2</th>
+                <td>250</td><td>9.62</td><td>6.85</td><td>121.5</td><td>0.67</td><td>0.67</td><td>–</td><td>–</td>
+              </tr>
+              <tr>
+                <th scope="row">SiT-XL/2 (Base)</th>
+                <td>250</td><td>9.90</td><td>6.47</td><td>124.6</td><td>0.67</td><td><strong>0.68</strong></td><td>14.34</td><td>0.58</td>
+              </tr>
+              <tr class="group-divider">
+                <th scope="row">SiT-XL/2 (4-Step Euler Init)</th>
+                <td>4</td><td>95.03</td><td>59.72</td><td>23.1</td><td>0.21</td><td>0.51</td><td>36.52</td><td>2.01</td>
+              </tr>
+              <tr>
+                <th scope="row">SiT-XL/2 + SFT</th>
+                <td>4</td><td>100.46</td><td>63.25</td><td>21.2</td><td>0.19</td><td>0.52</td><td>37.29</td><td>2.06</td>
+              </tr>
+              <tr class="row-daro">
+                <th scope="row">SiT-XL/2-DaRo (10K iters)</th>
+                <td><strong>4</strong></td><td><strong>6.47</strong></td><td><strong>5.82</strong></td><td>156.9</td><td>0.77</td><td>0.56</td><td><strong>11.51</strong></td><td><strong>0.41</strong></td>
+              </tr>
+              <tr class="row-daro">
+                <th scope="row">SiT-XL/2-DaRo (20K iters)</th>
+                <td><strong>4</strong></td><td>7.37</td><td>7.16</td><td><strong>158.2</strong></td><td><strong>0.79</strong></td><td>0.52</td><td>12.01</td><td>0.43</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">Supervised solely by real ImageNet-1K images, 4-step SiT-XL/2-DaRo outperforms the 250-step base model on both standard and held-out encoders with 62.5× fewer NFE.</p>
+      </div>
+    </section>
+
+    <!-- ==================== 7. CITATION (BibTeX) ==================== -->
+    <section id="citation" class="content-section citation-section" aria-labelledby="citation-heading">
+      <div class="citation-card">
+        <div class="citation-header">
+          <div>
+            <span class="section-kicker">Citation</span>
+            <h2 id="citation-heading" class="section-title">BibTeX</h2>
+          </div>
+          <button type="button" id="copy-bibtex" class="copy-btn" aria-label="Copy BibTeX citation">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8" />
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span id="copy-bibtex-label">Copy BibTeX</span>
+          </button>
+        </div>
+        <pre class="bibtex-pre"><code id="bibtex-code">@article{jiang2026daro,
+  title   = {The True Teacher Is Data: Matching Diffusion Rollouts to Data Distributions},
+  author  = {Jiang, Zeyu and Po, Lai Man and YuyingHao and Sun, Xinlong and Xu, Xuyuan and Gong, Guoping and Wang, Yexin and Chen, Xi},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subtle toast notification for not-yet-published links -->
+  <div id="status-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./script.js"></script>
+</body>
+</html>

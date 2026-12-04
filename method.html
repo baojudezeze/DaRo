@@ -472,6 +472,54 @@
       </figure>
     </section>
 
+    <!-- ==================== 4.5 VISUAL CHECKPOINT EVOLUTION ==================== -->
+    <section class="method-block" aria-labelledby="evolution-heading">
+      <div class="section-header">
+        <span class="section-kicker">Empirical Analysis · Training Progression</span>
+        <h2 id="evolution-heading" class="section-title">Visual Evolution Across Training Checkpoints</h2>
+        <p class="section-desc">
+          Generated with a fixed prompt and initial noise across training checkpoints. As DaRo aligns the rollout distribution toward target data, lighting, fine textures, and cinematic depth emerge progressively from the base model.
+        </p>
+      </div>
+
+      <figure class="dark-plot-card evolution-card">
+        <div id="training-evolution" class="evolution-viewer" aria-describedby="evolution-caption">
+          <div class="evolution-status">
+            <span class="evolution-badge">
+              <span class="evolution-dot" aria-hidden="true"></span>
+              <span id="evolution-label">Base (Step 0)</span>
+            </span>
+            <div class="evolution-track" aria-hidden="true">
+              <div class="evolution-track-rail">
+                <div class="evolution-track-fill" id="evolution-progress"></div>
+              </div>
+              <div class="evolution-ticks">
+                <span class="evolution-tick is-active" data-evo-step="0">Base</span>
+                <span class="evolution-tick" data-evo-step="100">100</span>
+                <span class="evolution-tick" data-evo-step="200">200</span>
+                <span class="evolution-tick" data-evo-step="300">300</span>
+                <span class="evolution-tick" data-evo-step="500">500</span>
+                <span class="evolution-tick" data-evo-step="700">700</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="evolution-stage">
+            <img src="./assets/method/0001-0.webp" alt="Generated sample at Step 0 (Base)" width="1456" height="816" data-evo-frame="0" class="is-base" />
+            <img src="./assets/method/0001-100.webp" alt="Generated sample at Step 100" width="1456" height="816" data-evo-frame="100" />
+            <img src="./assets/method/0001-200.webp" alt="Generated sample at Step 200" width="1456" height="816" data-evo-frame="200" />
+            <img src="./assets/method/0001-300.webp" alt="Generated sample at Step 300" width="1456" height="816" data-evo-frame="300" />
+            <img src="./assets/method/0001-500.webp" alt="Generated sample at Step 500" width="1456" height="816" data-evo-frame="500" />
+            <img src="./assets/method/0001-700.webp" alt="Generated sample at Step 700" width="1456" height="816" data-evo-frame="700" />
+          </div>
+        </div>
+        <figcaption id="evolution-caption">
+          <strong>Progressive Distribution Alignment (Steps 0 → 700):</strong>
+          Continuous loop across checkpoints 0, 100, 200, 300, 500, and 700 under identical prompt and seed, illustrating how DaRo smoothly refines composition, surface texture, and atmospheric lighting toward the target distribution.
+        </figcaption>
+      </figure>
+    </section>
+
     <!-- ==================== 5. CORRIDOR MARGINALS & ABLATION ==================== -->
     <section class="method-block" aria-labelledby="corridor-heading">
       <div class="section-header">
@@ -564,5 +612,6 @@
   <script src="./method-checkpoints.js" defer></script>
   <script src="./method-migration.js" defer></script>
   <script src="./target-adaptation.js" defer></script>
+  <script src="./training-evolution.js" defer></script>
 </body>
 </html>

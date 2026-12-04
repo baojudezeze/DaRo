@@ -1730,6 +1730,119 @@ body {
   color: var(--text-secondary);
 }
 
+/* Visual Checkpoint Evolution Loop */
+.evolution-card {
+  max-width: 944px;
+  margin: 0 auto;
+}
+
+.evolution-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.evolution-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 128px;
+}
+
+.evolution-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-mj);
+  box-shadow: 0 0 8px rgba(45, 212, 152, 0.7);
+  flex-shrink: 0;
+}
+
+.evolution-track {
+  flex: 1 1 320px;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.evolution-track-rail {
+  position: relative;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.evolution-track-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--accent-gpt) 0%, var(--accent-mj) 100%);
+  will-change: width;
+}
+
+.evolution-ticks {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.evolution-tick {
+  transition: color 0.2s ease;
+}
+
+.evolution-tick.is-passed {
+  color: var(--text-secondary);
+}
+
+.evolution-tick.is-active {
+  color: var(--text-primary);
+}
+
+.evolution-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1456 / 816;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0c0f16;
+  border: 1px solid var(--border-subtle);
+}
+
+.evolution-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.evolution-stage img.is-base {
+  opacity: 1;
+  z-index: 1;
+}
+
 @media (max-width: 800px) {
   .adaptation-grid {
     grid-template-columns: minmax(0, 520px);

@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261204" />
 </head>
 <body>
   <div class="ambient-backdrop" aria-hidden="true">
@@ -535,31 +535,11 @@
 
       <div class="corridor-visual-stack">
         <figure class="dark-plot-card">
-          <div id="corridor-violin">
-            <div class="migration-controls" hidden>
-              <div class="migration-steps" role="group" aria-label="Marginal comparison noise levels">
-                <span class="corridor-sigma" aria-hidden="true">σ</span>
-                <button type="button" data-corridor-step>1.0</button>
-                <button type="button" data-corridor-step>0.95</button>
-                <button type="button" data-corridor-step>0.90</button>
-                <button type="button" data-corridor-step>0.83</button>
-                <button type="button" data-corridor-step>0.75</button>
-                <button type="button" data-corridor-step>0.64</button>
-                <button type="button" data-corridor-step>0.50</button>
-                <button type="button" data-corridor-step>0.30</button>
-                <button type="button" data-corridor-step>0</button>
-              </div>
-              <button type="button" class="corridor-motion">Play</button>
-            </div>
-            <div class="corridor-stage">
-              <img
-                src="./assets/method/fig_corridor_violin_dark.webp" width="2780" height="1226"
-                alt="Split violin plot comparing forward-noised target marginals against Qwen-Image Base and DaRo rollout marginals"
-                loading="lazy"
-              />
-              <canvas width="1150" height="507" aria-hidden="true" hidden></canvas>
-            </div>
-          </div>
+          <img
+            src="./assets/method/fig_corridor_violin_dark.webp"
+            alt="Split violin plot comparing forward-noised target marginals against Qwen-Image Base and DaRo rollout marginals"
+            loading="lazy"
+          />
           <figcaption>
             <strong>Marginal Alignment Along Rollout:</strong> Split violins compare forward-noised target data (gray, left) against model rollout states (right). As target marginals narrow toward σ = 0, Base stays overly broad while DaRo closely matches both mode and spread.
           </figcaption>
@@ -636,6 +616,5 @@
   <script src="./method-migration.js" defer></script>
   <script src="./target-adaptation.js" defer></script>
   <script src="./training-evolution.js" defer></script>
-  <script src="./corridor-animation.js" defer></script>
 </body>
 </html>

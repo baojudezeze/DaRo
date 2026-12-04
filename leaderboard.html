@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261204" />
 </head>
 <body>
   <div class="ambient-backdrop" aria-hidden="true">
@@ -28,15 +28,24 @@
       </nav>
       <a class="arena-home" href="./index.html"><span aria-hidden="true">←</span> Back to Home</a>
       <h1 id="arena-title">Arena Leaderboard</h1>
-      <p class="arena-meta">
+      <p class="arena-meta" id="arena-meta-primary">
         1,278 votes (976 across model groups) · 28 voting sessions ·
         22 rater identifiers (including anonymous entries) · 17 models
       </p>
-      <p class="arena-meta">
+      <p class="arena-meta" id="arena-meta-secondary">
         136 model pairs · Votes per pair (min / median / max) 9 / 9 / 10 ·
         Results through <time datetime="2026-11-16">November 16, 2026</time>
       </p>
+      <div class="arena-live-bar" id="arena-live-bar">
+        <span class="arena-live-status">
+          <span class="arena-status-dot" id="arena-status-dot" data-state="static" aria-hidden="true"></span>
+          <span id="arena-status-text">Paper Snapshot · 1,278 votes</span>
+        </span>
+        <button type="button" class="inline-cta" id="arena-open-eval">Start Blind Evaluation</button>
+      </div>
     </header>
+
+    <section id="arena-eval-panel" class="arena-eval-panel" aria-label="Blind pairwise evaluation" hidden></section>
 
     <section aria-labelledby="arena-title">
       <div class="arena-table-wrap" role="region" aria-label="Model rankings" tabindex="0">
@@ -56,7 +65,7 @@
               <th scope="col">Observed Win Rate</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody id="arena-table-body">
             <tr class="row-daro">
               <td><span class="rank-medal rank-medal--gold">1</span></td>
               <th scope="row">Qwen-Image-2.1-Turbo-DaRo</th>
@@ -308,5 +317,6 @@
       </figure>
     </section>
   </main>
+  <script src="./arena-live.js" defer></script>
 </body>
 </html>

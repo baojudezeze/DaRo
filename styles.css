@@ -1882,32 +1882,6 @@ body {
   gap: 18px;
 }
 
-.corridor-stage {
-  position: relative;
-  isolation: isolate;
-}
-
-.corridor-stage canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-#corridor-violin .migration-controls[hidden] {
-  display: none;
-}
-
-.corridor-sigma {
-  color: var(--text-secondary);
-  padding-inline: 4px;
-}
-
-.corridor-motion {
-  min-width: 72px;
-}
-
 .ablation-wrap {
   margin-top: 18px;
 }
@@ -1915,6 +1889,205 @@ body {
 .arena-heatmap-card {
   max-width: 940px;
   margin: 0 auto;
+}
+
+/* Live Arena Bar & Inline Blind Evaluation */
+.arena-live-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.arena-live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.arena-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8e97aa;
+}
+
+.arena-status-dot[data-state="live"] {
+  background: var(--accent-mj);
+  box-shadow: 0 0 8px rgba(45, 212, 152, 0.75);
+}
+
+.arena-status-dot[data-state="connecting"] {
+  background: var(--accent-gpt);
+  box-shadow: 0 0 8px rgba(77, 163, 255, 0.65);
+}
+
+.arena-eval-panel {
+  margin: 0 auto 28px;
+}
+
+.arena-eval-box {
+  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid rgba(77, 163, 255, 0.28);
+}
+
+.arena-eval-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.arena-eval-head h3,
+.arena-eval-box h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.arena-eval-pill {
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(77, 163, 255, 0.14);
+  border: 1px solid rgba(77, 163, 255, 0.35);
+  color: #a9d2ff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.arena-eval-desc {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  line-height: 1.62;
+  color: var(--text-secondary);
+}
+
+.arena-eval-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.arena-eval-form input {
+  flex: 1 1 240px;
+  max-width: 340px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: #070a10;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.arena-eval-prompt {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-subtle);
+  color: #d4dce9;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.arena-eval-reveal {
+  margin: 0 0 12px;
+  font-size: 0.82rem;
+  color: #6ee7b7;
+}
+
+.arena-eval-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.arena-eval-tile {
+  margin: 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: #0b0e15;
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+}
+
+.arena-eval-tile img {
+  width: 100%;
+  max-height: 58vh;
+  object-fit: contain;
+  border-radius: 8px;
+  display: block;
+  cursor: zoom-in;
+}
+
+.arena-eval-tile figcaption {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.arena-eval-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.arena-eval-hint {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.arena-eval-error {
+  margin: 12px 0 0;
+  font-size: 0.84rem;
+  color: #f59e62;
+}
+
+.arena-zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(5, 7, 12, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-out;
+  padding: 16px;
+}
+
+.arena-zoom-overlay img {
+  max-width: 96vw;
+  max-height: 94vh;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+@media (max-width: 720px) {
+  .arena-eval-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Responsive Breakpoints for Extended Sections */

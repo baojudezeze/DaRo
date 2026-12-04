@@ -232,7 +232,8 @@ body {
     box-shadow 0.18s ease;
 }
 
-.resource-btn:hover {
+.resource-btn:hover,
+.resource-btn:focus-visible {
   transform: translateY(-1.5px);
   background: rgba(255, 255, 255, 0.09);
   border-color: var(--border-strong);
@@ -241,11 +242,6 @@ body {
 
 .resource-btn:active {
   transform: translateY(0);
-}
-
-.resource-btn--primary {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .btn-icon {

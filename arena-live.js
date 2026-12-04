@@ -24,7 +24,7 @@
 
   const state = {
     connected: false,
-    open: false,
+    open: true,
     view: "intro", // intro | study | done | error
     session: localStorage.getItem("daro_arena_session") || "",
     trial: null,
@@ -311,5 +311,17 @@
     }
   });
 
-  syncLiveLeaderboard();
+  renderEvalPanel();
+  syncLiveLeaderboard().then(async () => {
+    if (state.open && state.connected && state.session) {
+      try {
+        await loadNextTrial();
+      } catch {
+        localStorage.removeItem("daro_arena_session");
+        state.session = "";
+        state.view = "intro";
+        renderEvalPanel();
+      }
+    }
+  });
 })();

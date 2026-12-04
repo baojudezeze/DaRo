@@ -41,11 +41,11 @@
           <span class="arena-status-dot" id="arena-status-dot" data-state="static" aria-hidden="true"></span>
           <span id="arena-status-text">Paper Snapshot · 1,278 votes</span>
         </span>
-        <button type="button" class="inline-cta" id="arena-open-eval">Start Blind Evaluation</button>
+        <button type="button" class="inline-cta" id="arena-open-eval">Hide Blind Evaluation</button>
       </div>
     </header>
 
-    <section id="arena-eval-panel" class="arena-eval-panel" aria-label="Blind pairwise evaluation" hidden></section>
+    <section id="arena-eval-panel" class="arena-eval-panel" aria-label="Blind pairwise evaluation"></section>
 
     <section aria-labelledby="arena-title">
       <div class="arena-table-wrap" role="region" aria-label="Model rankings" tabindex="0">
@@ -299,22 +299,6 @@
         <dt>Observed Win Rate</dt>
         <dd>The share of actual matches won, with each tie counted as half a win.</dd>
       </dl>
-    </section>
-
-    <!-- Pairwise Human Preference Matrix -->
-    <section class="content-section" aria-labelledby="pairwise-heading">
-      <div class="section-header">
-        <span class="section-kicker">Head-to-Head Matrix</span>
-        <h2 id="pairwise-heading" class="section-title">Pairwise Win Rates Across All 136 Matchups</h2>
-        <p class="section-desc">Each cell reports the row model's observed tie-adjusted win rate (%) against the column model, ordered by overall Bradley–Terry rank.</p>
-      </div>
-      <figure class="dark-plot-card arena-heatmap-card">
-        <img
-          src="./assets/method/fig_arena_heatmap_dark.webp"
-          alt="17 by 17 pairwise human preference win-rate heatmap ordered by Bradley-Terry rank"
-          loading="lazy"
-        />
-      </figure>
     </section>
   </main>
   <script src="./arena-live.js" defer></script>

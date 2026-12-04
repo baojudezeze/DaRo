@@ -21,7 +21,7 @@
 </p>
 
 <p>
-  <a href="#citation"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-Coming%20Soon-991b1b?style=flat-square&logo=arxiv&logoColor=white&labelColor=1e293b"></a>
+  <a href="https://arxiv.org/abs/2612.05783"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2612.05783-991b1b?style=flat-square&logo=arxiv&logoColor=white&labelColor=1e293b"></a>
   <a href="https://baojudezeze.github.io/DaRo/"><img alt="Project Page" src="https://img.shields.io/badge/Project%20Page-DaRo-2563eb?style=flat-square&logo=githubpages&logoColor=white&labelColor=1e293b"></a>
   <a href="https://baojudezeze.github.io/DaRo/leaderboard.html"><img alt="Arena Leaderboard" src="https://img.shields.io/badge/Arena-Leaderboard-059669?style=flat-square&logo=chartdotjs&logoColor=white&labelColor=1e293b"></a>
   <a href="https://huggingface.co/ZeyuJiang1/HunyuanImage-3.0-Instruct-Distil-DaRo"><img alt="Hugging Face Models" src="https://img.shields.io/badge/Models-HY--3.0--DaRo-d97706?style=flat-square&logo=huggingface&logoColor=white&labelColor=1e293b"></a>
@@ -37,7 +37,8 @@
 ## Updates
 
 - **`2026-12-03`** — Released the official repository and interactive [Project Page](https://baojudezeze.github.io/DaRo/) ([Method](https://baojudezeze.github.io/DaRo/method.html) · [Human Arena](https://baojudezeze.github.io/DaRo/leaderboard.html)).
-- **`Upcoming`** — arXiv preprint, training & inference codebase for the main backbones, pretrained DaRo checkpoints, and the `DaRo-MD` dataset.
+- **`2026-12-04`** — Released the [arXiv preprint](https://arxiv.org/abs/2612.05783).
+- **`Upcoming`** — Training & inference codebase for the main backbones, pretrained DaRo checkpoints, and the `DaRo-MD` dataset.
 
 ## Method in Brief
 
@@ -79,7 +80,7 @@ We curate **DaRo-MD** (*DaRo Multi-Distribution Dataset*), a collection of **360
 @article{jiang2026daro,
   title   = {The True Teacher Is Data: Matching Diffusion Rollouts to Data Distributions},
   author  = {Jiang, Zeyu and Po, Lai Man and YuyingHao and Sun, Xinlong and Xu, Xuyuan and Gong, Guoping and Wang, Yexin and Chen, Xi},
-  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  journal = {arXiv preprint arXiv:2612.05783},
   year    = {2026}
 }
 ```

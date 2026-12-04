@@ -24,20 +24,20 @@
   <a href="#citation"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-Coming%20Soon-991b1b?style=flat-square&logo=arxiv&logoColor=white&labelColor=1e293b"></a>
   <a href="https://baojudezeze.github.io/DaRo/"><img alt="Project Page" src="https://img.shields.io/badge/Project%20Page-baojudezeze.github.io-2563eb?style=flat-square&logo=githubpages&logoColor=white&labelColor=1e293b"></a>
   <a href="https://baojudezeze.github.io/DaRo/leaderboard.html"><img alt="Arena Leaderboard" src="https://img.shields.io/badge/Arena-Leaderboard-059669?style=flat-square&logo=chartdotjs&logoColor=white&labelColor=1e293b"></a>
-  <a href="#models"><img alt="Hugging Face Models" src="https://huggingface.co/ZeyuJiang1/HunyuanImage-3.0-Instruct-Distil-DaRo"></a>
-  <a href="#daro-md-dataset"><img alt="Hugging Face Dataset" src="https://huggingface.co/datasets/ZeyuJiang1/DaRo-MD"></a>
+  <a href="https://huggingface.co/ZeyuJiang1/HunyuanImage-3.0-Instruct-Distil-DaRo"><img alt="Hugging Face Models" src="https://img.shields.io/badge/Models-Coming%20Soon-d97706?style=flat-square&logo=huggingface&logoColor=white&labelColor=1e293b"></a>
+  <a href="https://huggingface.co/datasets/ZeyuJiang1/DaRo-MD"><img alt="Hugging Face Dataset" src="https://img.shields.io/badge/Dataset-DaRo--MD%20(360K)-0891b2?style=flat-square&logo=huggingface&logoColor=white&labelColor=1e293b"></a>
 </p>
 
 </div>
 
 ---
 
-> **DaRo** (*Data-aligned Rollout Distribution Matching*) is an online post-training framework for few-step diffusion models that learns directly from unpaired target images—without teacher scores, intermediate velocity targets, or adversarial discriminators.
+> **DaRo** (*Data-aligned Rollout Distribution Matching*) is an online post-training framework for few-step diffusion models that learns directly from unpaired teacher images without teacher scores, intermediate velocity targets, or adversarial discriminators. The goal is to generate images with the same texture and visual quality as the teacher images.
 
 ## Updates
 
 - **`2026-12-03`** — Released the official repository and interactive [Project Page](https://baojudezeze.github.io/DaRo/) ([Method](https://baojudezeze.github.io/DaRo/method.html) · [Human Arena](https://baojudezeze.github.io/DaRo/leaderboard.html)).
-- **`Upcoming`** — arXiv preprint, training & inference codebase across all backbones, pretrained DaRo checkpoints, and the `DaRo-MD` dataset.
+- **`Upcoming`** — arXiv preprint, training & inference codebase for the main backbones, pretrained DaRo checkpoints, and the `DaRo-MD` dataset.
 
 ## Method in Brief
 

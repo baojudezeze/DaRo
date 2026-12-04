@@ -399,8 +399,9 @@
       <div class="section-header">
         <span class="section-kicker">Empirical Analysis · Distribution Shifts</span>
         <h2 id="shift-heading" class="section-title">Target-Specific Adaptation: DaRo vs. DMD2 vs. SFT</h2>
-        <p class="section-desc">
-          Starting from the same initialization, models are trained separately on the <strong>GPT-Image-2.5</strong> and <strong>Midjourney</strong> subsets of DaRo-MD and tracked in held-out SigLIP feature space (500 unseen prompts).
+        <p class="section-desc method-desc--two-line">
+          <span>Models share an initialization and train separately on <strong>GPT-Image-2.5</strong> or <strong>Midjourney</strong> teacher images.</span>
+          <span>We track their distributions in SigLIP feature space on 500 unseen prompts from DaRo-MD.</span>
         </p>
       </div>
 
@@ -477,8 +478,9 @@
       <div class="section-header">
         <span class="section-kicker">Empirical Analysis · Training Progression</span>
         <h2 id="evolution-heading" class="section-title">Visual Evolution Across Training Checkpoints</h2>
-        <p class="section-desc">
-          Generated with a fixed prompt and initial noise across training checkpoints. As DaRo aligns the rollout distribution toward target data, lighting, fine textures, and cinematic depth emerge progressively from the base model.
+        <p class="section-desc method-desc--two-line">
+          <span>Qwen-Image samples share the same prompt and initial noise across training checkpoints.</span>
+          <span>As DaRo aligns rollouts with the target data, lighting, textures, and depth gradually evolve.</span>
         </p>
       </div>
 
@@ -515,7 +517,7 @@
         </div>
         <figcaption id="evolution-caption">
           <strong>Progressive Distribution Alignment (Steps 0 → 700):</strong>
-          Continuous loop across checkpoints 0, 100, 200, 300, 500, and 700 under identical prompt and seed, illustrating how DaRo smoothly refines composition, surface texture, and atmospheric lighting toward the target distribution.
+          Six checkpoints loop with the same prompt and seed, showing how composition, texture, and lighting evolve.
         </figcaption>
       </figure>
     </section>
@@ -525,18 +527,39 @@
       <div class="section-header">
         <span class="section-kicker">Ablation Study · Why Stepwise Corridor Matters</span>
         <h2 id="corridor-heading" class="section-title">Tracking the Target Corridor Across Noise Levels</h2>
-        <p class="section-desc">
-          Supervising every intermediate rollout marginal guides trajectories into the reference corridor early—whereas backpropagating a terminal image loss through all 8 steps leaves intermediate states stranded near initialization.
+        <p class="section-desc method-desc--two-line">
+          <span>Supervising each rollout marginal guides intermediate states into the target corridor early.</span>
+          <span>Backpropagating only the terminal image loss through all eight steps keeps them near initialization.</span>
         </p>
       </div>
 
       <div class="corridor-visual-stack">
         <figure class="dark-plot-card">
-          <img
-            src="./assets/method/fig_corridor_violin_dark.webp"
-            alt="Split violin plot comparing forward-noised target marginals against Qwen-Image Base and DaRo rollout marginals"
-            loading="lazy"
-          />
+          <div id="corridor-violin">
+            <div class="migration-controls" hidden>
+              <div class="migration-steps" role="group" aria-label="Marginal comparison noise levels">
+                <span class="corridor-sigma" aria-hidden="true">σ</span>
+                <button type="button" data-corridor-step>1.0</button>
+                <button type="button" data-corridor-step>0.95</button>
+                <button type="button" data-corridor-step>0.90</button>
+                <button type="button" data-corridor-step>0.83</button>
+                <button type="button" data-corridor-step>0.75</button>
+                <button type="button" data-corridor-step>0.64</button>
+                <button type="button" data-corridor-step>0.50</button>
+                <button type="button" data-corridor-step>0.30</button>
+                <button type="button" data-corridor-step>0</button>
+              </div>
+              <button type="button" class="corridor-motion">Play</button>
+            </div>
+            <div class="corridor-stage">
+              <img
+                src="./assets/method/fig_corridor_violin_dark.webp" width="2780" height="1226"
+                alt="Split violin plot comparing forward-noised target marginals against Qwen-Image Base and DaRo rollout marginals"
+                loading="lazy"
+              />
+              <canvas width="1150" height="507" aria-hidden="true" hidden></canvas>
+            </div>
+          </div>
           <figcaption>
             <strong>Marginal Alignment Along Rollout:</strong> Split violins compare forward-noised target data (gray, left) against model rollout states (right). As target marginals narrow toward σ = 0, Base stays overly broad while DaRo closely matches both mode and spread.
           </figcaption>
@@ -613,5 +636,6 @@
   <script src="./method-migration.js" defer></script>
   <script src="./target-adaptation.js" defer></script>
   <script src="./training-evolution.js" defer></script>
+  <script src="./corridor-animation.js" defer></script>
 </body>
 </html>

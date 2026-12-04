@@ -962,6 +962,16 @@ body {
   color: var(--text-secondary);
 }
 
+.method-desc--two-line {
+  max-width: 860px;
+}
+
+@media (min-width: 960px) {
+  .method-desc--two-line span {
+    display: block;
+  }
+}
+
 .section-header--split {
   display: flex;
   align-items: flex-end;
@@ -1874,6 +1884,32 @@ body {
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+.corridor-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.corridor-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#corridor-violin .migration-controls[hidden] {
+  display: none;
+}
+
+.corridor-sigma {
+  color: var(--text-secondary);
+  padding-inline: 4px;
+}
+
+.corridor-motion {
+  min-width: 72px;
 }
 
 .ablation-wrap {

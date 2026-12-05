@@ -25,7 +25,7 @@
   <a href="https://baojudezeze.github.io/DaRo/"><img alt="Project Page" src="https://img.shields.io/badge/Project%20Page-DaRo-2563eb?style=flat-square&logo=githubpages&logoColor=white&labelColor=1e293b"></a>
   <a href="https://baojudezeze.github.io/DaRo/leaderboard.html"><img alt="Arena Leaderboard" src="https://img.shields.io/badge/Arena-Leaderboard-059669?style=flat-square&logo=chartdotjs&logoColor=white&labelColor=1e293b"></a>
   <a href="https://huggingface.co/ZeyuJiang1/HunyuanImage-3.0-Instruct-Distil-DaRo"><img alt="Hugging Face Models" src="https://img.shields.io/badge/Models-HY--3.0--DaRo-d97706?style=flat-square&logo=huggingface&logoColor=white&labelColor=1e293b"></a>
-  <a href="https://huggingface.co/datasets/ZeyuJiang1/DaRo-MD"><img alt="Hugging Face Dataset" src="https://img.shields.io/badge/Dataset-DaRo--MD%20(360K)-0891b2?style=flat-square&logo=huggingface&logoColor=white&labelColor=1e293b"></a>
+  <a href="https://huggingface.co/datasets/ZeyuJiang1/DaRo-MD"><img alt="Hugging Face Dataset" src="https://img.shields.io/badge/Dataset-DaRo--MD%20-0891b2?style=flat-square&logo=huggingface&logoColor=white&labelColor=1e293b"></a>
 </p>
 
 </div>

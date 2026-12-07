@@ -24,8 +24,8 @@
       targetType: "gpt",
     },
     {
-      baseSrc: "./assets/compare/0093-base.png",
-      daroSrc: "./assets/compare/0093-daro.png",
+      baseSrc: "./assets/compare/0093-base.webp",
+      daroSrc: "./assets/compare/0093-daro.webp",
       baseLabel: "HunyuanImage-3.0-Distil · 8 Steps",
       daroLabel: "GPT-Image-2.0 Aligned · 8 Steps",
       targetType: "gpt",

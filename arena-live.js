@@ -262,18 +262,27 @@
     }
   }
 
-  async function syncLiveLeaderboard() {
+  async function syncLiveLeaderboard(attempt = 1, maxAttempts = 6) {
     if (!apiBase) {
       setStatus("static", "Paper Snapshot · 1,278 votes");
       return;
     }
-    setStatus("connecting", "Connecting to Hugging Face Space…");
+    setStatus(
+      "connecting",
+      attempt === 1
+        ? "Connecting to Hugging Face Space…"
+        : `Waking Hugging Face Space… (${attempt}/${maxAttempts})`
+    );
     try {
       const board = await api("/api/leaderboard");
       state.connected = true;
       renderLeaderboard(board);
       setStatus("live", `Live Arena · ${fmtInt(board.votes)} votes`);
     } catch {
+      if (attempt < maxAttempts) {
+        await new Promise(resolve => setTimeout(resolve, 4000));
+        return syncLiveLeaderboard(attempt + 1, maxAttempts);
+      }
       setStatus("static", "Paper Snapshot · Space waking or offline");
     }
   }

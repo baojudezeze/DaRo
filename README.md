@@ -30,7 +30,7 @@
 </p>
 
 <p>
-  <img src="assets/teaser.webp" alt="DaRo Showcase" width="100%" />
+  <img src="assets/teaser.webp" alt="DaRo Showcase" width="90%" />
 </p>
 
 </div>

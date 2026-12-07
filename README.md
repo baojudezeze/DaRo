@@ -24,8 +24,9 @@
   <a href="https://arxiv.org/abs/2612.05783"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2612.05783-991b1b?style=flat-square&logo=arxiv&logoColor=white&labelColor=1e293b"></a>
   <a href="https://baojudezeze.github.io/DaRo/"><img alt="Project Page" src="https://img.shields.io/badge/Project%20Page-DaRo-2563eb?style=flat-square&logo=githubpages&logoColor=white&labelColor=1e293b"></a>
   <a href="https://baojudezeze.github.io/DaRo/leaderboard.html"><img alt="Arena Leaderboard" src="https://img.shields.io/badge/Arena-Leaderboard-059669?style=flat-square&logo=chartdotjs&logoColor=white&labelColor=1e293b"></a>
-  <a href="https://huggingface.co/ZeyuJiang1/HunyuanImage-3.0-Instruct-Distil-DaRo"><img alt="Hugging Face Models" src="https://img.shields.io/badge/Models-HY--3.0--DaRo-d97706?style=flat-square&logo=huggingface&logoColor=white&labelColor=1e293b"></a>
-  <a href="https://huggingface.co/datasets/ZeyuJiang1/DaRo-MD"><img alt="Hugging Face Dataset" src="https://img.shields.io/badge/Dataset-DaRo--MD%20-0891b2?style=flat-square&logo=huggingface&logoColor=white&labelColor=1e293b"></a>
+  <a href="https://huggingface.co/ZeyuJiang1/HunyuanImage-3.0-Instruct-Distil-DaRo"><img alt="HY-3.0-DaRo" src="https://img.shields.io/badge/Models-HY--3.0--DaRo-d97706?style=flat-square&logo=huggingface&logoColor=white&labelColor=1e293b"></a>
+  <a href="https://huggingface.co/ZeyuJiang1/Qwen-Image-DaRo"><img alt="Qwen-Image-DaRo" src="https://img.shields.io/badge/Models-Qwen--Image--DaRo-d97706?style=flat-square&logo=huggingface&logoColor=white&labelColor=1e293b"></a>
+  <a href="https://huggingface.co/datasets/ZeyuJiang1/DaRo-MD"><img alt="Hugging Face Dataset" src="https://img.shields.io/badge/Dataset-DaRo--MD-0891b2?style=flat-square&logo=huggingface&logoColor=white&labelColor=1e293b"></a>
 </p>
 
 </div>
@@ -34,35 +35,147 @@
 
 > **DaRo** (*Data-aligned Rollout Distribution Matching*) is an online post-training framework for few-step diffusion models that learns directly from unpaired teacher images without teacher scores, intermediate velocity targets, or adversarial discriminators. The goal is to generate images with the same texture and visual quality as the teacher images.
 
-## Updates
+## 🔥 Updates
 
-- **`2026-12-03`** — Released the official repository and interactive [Project Page](https://baojudezeze.github.io/DaRo/) ([Method](https://baojudezeze.github.io/DaRo/method.html) · [Human Arena](https://baojudezeze.github.io/DaRo/leaderboard.html)).
+- **`2026-12-07`** — Released inference code and Hugging Face checkpoints for [**HunyuanImage-3.0-Instruct-Distil-DaRo**](https://huggingface.co/ZeyuJiang1/HunyuanImage-3.0-Instruct-Distil-DaRo) and [**Qwen-Image-DaRo**](https://huggingface.co/ZeyuJiang1/Qwen-Image-DaRo) ([`inference/`](inference/)).
 - **`2026-12-04`** — Released the [arXiv preprint](https://arxiv.org/abs/2612.05783).
-- **`Upcoming`** — Training & inference codebase for the main backbones, pretrained DaRo checkpoints, and the `DaRo-MD` dataset.
+- **`2026-12-03`** — Released the official repository and interactive [Project Page](https://baojudezeze.github.io/DaRo/) ([Method](https://baojudezeze.github.io/DaRo/method.html) · [Human Arena](https://baojudezeze.github.io/DaRo/leaderboard.html)).
+- **`Upcoming`** — Training codebase for the main backbones, remaining pretrained checkpoints (`Qwen-Image-2.1` & `Z-Image`), and the `DaRo-MD` dataset will be released progressively.
 
-## Method in Brief
+## 📖 Introduction
 
-Standard diffusion distillation queries white-box teacher scores or velocities, making proprietary black-box generators inaccessible and bounding student quality by the base model's distribution. DaRo instead treats **target data as the teacher**:
+Standard diffusion distillation queries white-box teacher scores or velocities, making proprietary black-box generators inaccessible and bounding student quality by the base model's distribution. **DaRo** instead treats **target data as the teacher**:
 
 1. **Distribution Corridor** — Target latents are forward-noised to every noise level along the student's few-step rollout schedule, defining step-by-step reference marginals with stop-gradient isolation so each loss updates only the step that produced it.
 2. **Frozen Observer Token Bags** — Rollout states and noised target states are decoded via the frozen VAE and mapped by a frozen pretrained **DINOv2** Observer into $\ell_2$-normalized patch-token bags without spatial or image-level pairing.
 3. **Mode-Covering Energy Distance** — Minimizing the unbiased Energy Distance between student and target token bags shifts outputs toward the target distribution while preserving the base model's diversity and mode coverage.
 
-## Models
+## 🤗 Models
 
-All text-to-image checkpoints are post-trained for 1 epoch at **8 denoising steps** (`CFG = 1.0`); `SiT-XL/2-DaRo` is post-trained on real ImageNet-1K ($256 \times 256$) with **4 Euler steps** (`CFG = 1.0`).
+All text-to-image checkpoints are post-trained at **8 denoising steps** (`CFG = 1.0`):
 
-| Family | Checkpoint | Size | Steps | Target Distribution | Release |
+| Backbone | Checkpoint | Size | Steps | Target Distribution | Status |
 | :--- | :--- | :---: | :---: | :--- | :---: |
-| HunyuanImage-3.0 | `HY-3.0-Instruct-Distil-DaRo` | 80B | 8 | `GPT-Image-2.0` | Soon |
-| Qwen-Image | `Qwen-Image-DaRo` | 20B | 8 | `GPT-Image-2.0` / `Midjourney` | Soon |
-| Qwen-Image-2.1 | `Qwen-Image-2.1-DaRo` | 7B | 8 | Self / `GPT-2.0` / `GPT-2.5` / `Midjourney` | Soon |
-| Qwen-Image-2.1 | `Qwen-Image-2.1-Turbo-DaRo` | 7B | 8 | Self / `GPT-2.5` / `Midjourney` | Soon |
-| Z-Image | `Z-Image-DaRo` | 6B | 8 | `GPT-Image-2.0` / `Midjourney` | Soon |
-| Z-Image | `Z-Image-Turbo-DaRo` | 6B | 8 | `GPT-Image-2.0` / `Midjourney` | Soon |
-| SiT-XL/2 | `SiT-XL/2-DaRo` | 675M | 4 | Real `ImageNet-1K` | Soon |
+| **HunyuanImage-3.0** | [`HunyuanImage-3.0-Instruct-Distil-DaRo`](https://huggingface.co/ZeyuJiang1/HunyuanImage-3.0-Instruct-Distil-DaRo) | 80B | 8 | `GPT-Image-2.0` | ✅ [HF](https://huggingface.co/ZeyuJiang1/HunyuanImage-3.0-Instruct-Distil-DaRo) · [Script](inference/infer_hunyuan3_daro.py) |
+| **Qwen-Image** | [`Qwen-Image-DaRo`](https://huggingface.co/ZeyuJiang1/Qwen-Image-DaRo) | 20B | 8 | `GPT-Image-2.0` | ✅ [HF](https://huggingface.co/ZeyuJiang1/Qwen-Image-DaRo) · [Script](inference/infer_qwen_image_daro.py) |
+| **Qwen-Image-2.1** | `Qwen-Image-2.1-DaRo` / `Turbo-DaRo` | 7B | 8 | Self / `GPT-2.0` / `GPT-2.5` / `Midjourney` | 🔜 Soon |
+| **Z-Image** | `Z-Image-DaRo` / `Turbo-DaRo` | 6B | 8 | `GPT-Image-2.0` / `Midjourney` | 🔜 Soon |
 
-## DaRo-MD Dataset
+## 🚀 Quick Start
+
+### 1. Qwen-Image-DaRo Inference (8 Steps)
+
+Install the latest `diffusers` following [Qwen/Qwen-Image](https://huggingface.co/Qwen/Qwen-Image), then run [`inference/infer_qwen_image_daro.py`](inference/infer_qwen_image_daro.py):
+
+```bash
+python3 inference/infer_qwen_image_daro.py
+```
+
+Or use the minimal snippet directly (loads the DaRo transformer first so you do not need to download the 40 GB base transformer):
+
+```python
+import math
+import torch
+from diffusers import DiffusionPipeline, FlowMatchEulerDiscreteScheduler, QwenImageTransformer2DModel
+
+torch_dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
+transformer = QwenImageTransformer2DModel.from_pretrained(
+    "ZeyuJiang1/Qwen-Image-DaRo",
+    torch_dtype=torch_dtype,
+)
+scheduler = FlowMatchEulerDiscreteScheduler(
+    base_image_seq_len=256,
+    base_shift=math.log(3),
+    invert_sigmas=False,
+    max_image_seq_len=8192,
+    max_shift=math.log(3),
+    num_train_timesteps=1000,
+    shift=1.0,
+    shift_terminal=None,
+    stochastic_sampling=False,
+    time_shift_type="exponential",
+    use_beta_sigmas=False,
+    use_dynamic_shifting=True,
+    use_exponential_sigmas=False,
+    use_karras_sigmas=False,
+)
+pipe = DiffusionPipeline.from_pretrained(
+    "Qwen/Qwen-Image",
+    transformer=transformer,
+    scheduler=scheduler,
+    torch_dtype=torch_dtype,
+).to(device)
+
+image = pipe(
+    prompt="A cinematic 35mm photograph of a red fox sitting on a snowy pine branch at golden hour, crisp fur detail, shallow depth of field.",
+    width=1328,
+    height=1328,
+    num_inference_steps=8,
+    true_cfg_scale=1.0,
+    generator=torch.Generator(device=device).manual_seed(42),
+).images[0]
+image.save("qwen_image_daro.png")
+```
+
+### 2. HunyuanImage-3.0-Instruct-Distil-DaRo Inference (8 Steps)
+
+Follow the official [tencent/HunyuanImage-3.0-Instruct-Distil](https://huggingface.co/tencent/HunyuanImage-3.0-Instruct-Distil) environment (`transformers==4.57.1`) and download the base model to a local directory **without dots** in the folder name:
+
+```bash
+huggingface-cli download tencent/HunyuanImage-3.0-Instruct-Distil \
+    --local-dir ./HunyuanImage-3-Instruct-Distil
+
+python3 inference/infer_hunyuan3_daro.py
+```
+
+The script overlays `daro_weights.safetensors` from [`ZeyuJiang1/HunyuanImage-3.0-Instruct-Distil-DaRo`](https://huggingface.co/ZeyuJiang1/HunyuanImage-3.0-Instruct-Distil-DaRo) directly onto the loaded base model with zero extra inference overhead:
+
+```python
+import torch
+from huggingface_hub import hf_hub_download
+from safetensors.torch import load_file
+from transformers import AutoModelForCausalLM
+
+model_id = "./HunyuanImage-3-Instruct-Distil"
+model = AutoModelForCausalLM.from_pretrained(
+    model_id,
+    attn_implementation="sdpa",
+    trust_remote_code=True,
+    torch_dtype="auto",
+    device_map="auto",
+    moe_impl="eager",  # Use "flashinfer" if FlashInfer is installed
+    moe_drop_tokens=True,
+)
+model.config.model_version = getattr(model.config, "model_version", None) or "HunyuanImage-3.0-Instruct"
+model.load_tokenizer(model_id)
+
+daro_weights = load_file(
+    hf_hub_download("ZeyuJiang1/HunyuanImage-3.0-Instruct-Distil-DaRo", "daro_weights.safetensors")
+)
+params = dict(model.named_parameters())
+with torch.no_grad():
+    for name, tensor in daro_weights.items():
+        params[name].copy_(tensor.to(device=params[name].device, dtype=params[name].dtype))
+
+_, samples = model.generate_image(
+    prompt="A cinematic 35mm photograph of a red fox sitting on a snowy pine branch at golden hour, crisp fur detail, shallow depth of field.",
+    seed=42,
+    image_size="1024x1024",
+    use_system_prompt="None",
+    bot_task="image",
+    diff_infer_steps=8,
+    verbose=2,
+)
+samples[0].save("hunyuan3_daro.png")
+```
+
+### 3. Training
+
+> 🚧 The training codebase for the main backbones is currently being cleaned up and will be released soon.
+
+## 📦 DaRo-MD Dataset
 
 We curate **DaRo-MD** (*DaRo Multi-Distribution Dataset*), a collection of **360K** high-resolution (1.5 MP – 4 MP) text–image pairs spanning five distinct generative distributions (up to 4 compositions per prompt) together with held-out benchmark splits:
 
@@ -74,7 +187,7 @@ We curate **DaRo-MD** (*DaRo Multi-Distribution Dataset*), a collection of **360
 | `GPT-Image-2.5` | Proprietary Black-Box | 20K |
 | `Nano Banana Pro` | Proprietary Black-Box | 20K |
 
-## Citation
+## 📝 Citation
 
 ```bibtex
 @article{jiang2026true,
@@ -85,6 +198,6 @@ We curate **DaRo-MD** (*DaRo Multi-Distribution Dataset*), a collection of **360
 }
 ```
 
-## Acknowledgements
+## 🙏 Acknowledgements
 
 This project builds upon [HunyuanImage-3.0](https://github.com/Tencent-Hunyuan/HunyuanImage-3.0), [Qwen-Image](https://github.com/QwenLM/Qwen-Image), [Z-Image](https://github.com/Tongyi-MAI/Z-Image), [SiT](https://github.com/willisma/SiT), and [DINOv2](https://github.com/facebookresearch/dinov2). We thank their authors for open-sourcing these models and representations.

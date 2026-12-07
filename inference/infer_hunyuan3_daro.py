@@ -34,17 +34,21 @@ with torch.no_grad():
         params[name].copy_(tensor.to(device=params[name].device, dtype=params[name].dtype))
 
 # Text-to-Image generation
-prompt = "A cinematic 35mm photograph of a red fox sitting on a snowy pine branch at golden hour, crisp fur detail, shallow depth of field."
+prompts = [
+    "A cinematic 35mm photograph of a red fox sitting on a snowy pine branch at golden hour, crisp fur detail, shallow depth of field.",
+    "A cozy sunlit Japanese cafe interior with wooden tables, pour-over coffee on a ceramic tray, warm natural light through large windows.",
+    "An isometric miniature diorama of a futuristic coastal city with glowing glass towers and calm turquoise water, clean studio lighting.",
+    "A portrait of an elderly craftsman in a workshop surrounded by wooden violins, dramatic window light, realistic skin texture.",
+]
 
-_, samples = model.generate_image(
-    prompt=prompt,
-    seed=42,
-    image_size="1024x1024",
-    use_system_prompt="None",
-    bot_task="image",
-    diff_infer_steps=8,
-    verbose=2,
-)
-
-# Save the generated image
-samples[0].save("output.png")
+for idx, prompt in enumerate(prompts):
+    _, samples = model.generate_image(
+        prompt=prompt,
+        seed=42 + idx,
+        image_size="1024x1024",
+        use_system_prompt="None",
+        bot_task="image",
+        diff_infer_steps=8,
+        verbose=2,
+    )
+    samples[0].save(f"hunyuan3_daro_{idx:02d}.png")

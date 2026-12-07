@@ -109,9 +109,9 @@ pipe = DiffusionPipeline.from_pretrained(
 ).to(device)
 
 image = pipe(
-    prompt="A cinematic 35mm photograph of a red fox sitting on a snowy pine branch at golden hour, crisp fur detail, shallow depth of field.",
-    width=1328,
-    height=1328,
+    prompt="Tight close-up high-angle portrait of a young East Asian woman looking up at the camera with a gentle smile, long tousled black hair with wispy bangs and loose strands across her cheek, bright dark eyes, warm red lips, delicate pendant necklace, direct soft flash lighting against a dark background, candid 35mm film photo.",
+    width=928,
+    height=1664,
     num_inference_steps=8,
     true_cfg_scale=1.0,
     generator=torch.Generator(device=device).manual_seed(42),
@@ -160,9 +160,9 @@ with torch.no_grad():
         params[name].copy_(tensor.to(device=params[name].device, dtype=params[name].dtype))
 
 _, samples = model.generate_image(
-    prompt="A cinematic 35mm photograph of a red fox sitting on a snowy pine branch at golden hour, crisp fur detail, shallow depth of field.",
+    prompt="Tight close-up high-angle portrait of a young East Asian woman looking up at the camera with a gentle smile, long tousled black hair with wispy bangs and loose strands across her cheek, bright dark eyes, warm red lips, delicate pendant necklace, direct soft flash lighting against a dark background, candid 35mm film photo.",
     seed=42,
-    image_size="1024x1024",
+    image_size="1280x720",
     use_system_prompt="None",
     bot_task="image",
     diff_infer_steps=8,

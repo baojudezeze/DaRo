@@ -77,14 +77,11 @@ We curate **DaRo-MD** (*DaRo Multi-Distribution Dataset*), a collection of **360
 ## Citation
 
 ```bibtex
-@misc{jiang2026trueteacherdatamatching,
-      title={The True Teacher Is Data: Matching Diffusion Rollouts to Data Distributions}, 
-      author={Zeyu Jiang and Lai Man Po and Yuying Hao and Xinlong Sun and Xuyuan Xu and Guoping Gong and Yexin Wang and Xi Chen},
-      year={2026},
-      eprint={2612.05783},
-      archivePrefix={arXiv},
-      primaryClass={cs.CV},
-      url={https://arxiv.org/abs/2612.05783}, 
+@article{jiang2026true,
+  title={The True Teacher Is Data: Matching Diffusion Rollouts to Data Distributions},
+  author={Jiang, Zeyu and Po, Lai Man and Hao, Yuying and Sun, Xinlong and Xu, Xuyuan and Gong, Guoping and Wang, Yexin and Chen, Xi},
+  journal={arXiv preprint arXiv:2612.05783},
+  year={2026}
 }
 ```
 

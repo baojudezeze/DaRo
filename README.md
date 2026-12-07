@@ -29,6 +29,10 @@
   <a href="https://huggingface.co/datasets/ZeyuJiang1/DaRo-MD"><img alt="Hugging Face Dataset" src="https://img.shields.io/badge/Dataset-DaRo--MD-0891b2?style=flat-square&logo=huggingface&logoColor=white&labelColor=1e293b"></a>
 </p>
 
+<p>
+  <img src="assets/teaser.webp" alt="DaRo Showcase" width="100%" />
+</p>
+
 </div>
 
 ---

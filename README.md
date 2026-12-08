@@ -41,10 +41,11 @@
 
 ## 🔥 Updates
 
+- **`2026-12-08`** — Released the DaRo training codebase for [**HunyuanImage-3.0-Instruct-Distil**](train/train_daro_hy/) (`1x1` / `4x1` / `4x4` rollout modes, automatic multi-GPU sharding). Training code and remaining checkpoints for the Qwen series and `Z-Image` will follow in upcoming updates.
 - **`2026-12-07`** — Released inference code and Hugging Face checkpoints for [**HunyuanImage-3.0-Instruct-Distil-DaRo**](https://huggingface.co/ZeyuJiang1/HunyuanImage-3.0-Instruct-Distil-DaRo) and [**Qwen-Image-DaRo**](https://huggingface.co/ZeyuJiang1/Qwen-Image-DaRo) ([`inference/`](inference/)).
 - **`2026-12-04`** — Released the [arXiv preprint](https://arxiv.org/abs/2612.05783).
 - **`2026-12-03`** — Released the official repository and interactive [Project Page](https://baojudezeze.github.io/DaRo/) ([Method](https://baojudezeze.github.io/DaRo/method.html) · [Human Arena](https://baojudezeze.github.io/DaRo/leaderboard.html)).
-- **`Upcoming`** — Training codebase for the main backbones, remaining pretrained checkpoints (`Qwen-Image-2.1` & `Z-Image`), and the `DaRo-MD` dataset will be released progressively.
+- **`Upcoming`** — Training code and remaining pretrained checkpoints for the Qwen series (`Qwen-Image` / `Qwen-Image-2.1`) & `Z-Image`, along with the `DaRo-MD` dataset, will be released progressively.
 
 ## 📖 Introduction
 
@@ -175,9 +176,24 @@ _, samples = model.generate_image(
 samples[0].save("hunyuan3_daro.png")
 ```
 
-### 3. Training
+### 3. Training (HunyuanImage-3.0-Instruct-Distil-DaRo)
 
-> 🚧 The training codebase for the main backbones is currently being cleaned up and will be released soon.
+The DaRo training codebase for **HunyuanImage-3.0-Instruct-Distil** is provided in [`train/train_daro_hy/`](train/train_daro_hy/). Prepare a training JSONL file where each line has `{"prompt": "...", "image": "/path/to/img.png"}` (or `"teacher_images": [...]` for `4x4`), then launch training:
+
+```bash
+cd train/train_daro_hy
+
+MODEL_DIR=/path/to/HunyuanImage-3-Instruct-Distil \
+DATA_JSONL=/path/to/train.jsonl \
+DINO_MODEL=facebook/dinov2-base \
+OUTPUT_DIR=./outputs/daro_hy \
+ROLLOUT_MODE=1x1 \
+bash scripts/train_daro_hy.sh
+```
+
+The launcher automatically detects all available GPUs and splits them into complete model copies (e.g., `2 copies x 4 GPUs` on 8×80 GB H100). Set `ROLLOUT_MODE` to `1x1` (default), `4x1`, or `4x4`. Trained checkpoints are saved as lightweight bf16 `safetensors` overlays (`OUTPUT_DIR/checkpoints/step-<N>.safetensors`) and can be run directly with [`scripts/infer_daro.sh`](train/train_daro_hy/scripts/infer_daro.sh). See [`train/train_daro_hy/README.md`](train/train_daro_hy/README.md) for details.
+
+> 🚧 Training code and remaining checkpoints for the Qwen series (`Qwen-Image` / `Qwen-Image-2.1`) and `Z-Image` will be released in upcoming updates.
 
 ## 📦 DaRo-MD Dataset
 

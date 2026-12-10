@@ -41,11 +41,12 @@
 
 ## 🔥 Updates
 
-- **`2026-12-08`** — Released the DaRo training codebase for [**HunyuanImage-3.0-Instruct-Distil**](train/train_daro_hy/) (`1x1` / `4x1` / `4x4` rollout modes, automatic multi-GPU sharding). Training code and remaining checkpoints for the Qwen series and `Z-Image` will follow in upcoming updates.
+- **`2026-12-10`** — Released the DaRo training codebase for [**Qwen-Image**](train/train_daro_qwen/) (`Qwen-Image` + `Qwen-Image-Lightning` 8-step V2.0 base, `1x1` / `4x1` / `4x4` rollout modes, DeepSpeed ZeRO-2 / ZeRO-3, online or cached Qwen2.5-VL prompt encoding).
+- **`2026-12-08`** — Released the DaRo training codebase for [**HunyuanImage-3.0-Instruct-Distil**](train/train_daro_hy/) (`1x1` / `4x1` / `4x4` rollout modes, automatic multi-GPU sharding).
 - **`2026-12-07`** — Released inference code and Hugging Face checkpoints for [**HunyuanImage-3.0-Instruct-Distil-DaRo**](https://huggingface.co/ZeyuJiang1/HunyuanImage-3.0-Instruct-Distil-DaRo) and [**Qwen-Image-DaRo**](https://huggingface.co/ZeyuJiang1/Qwen-Image-DaRo) ([`inference/`](inference/)).
 - **`2026-12-04`** — Released the [arXiv preprint](https://arxiv.org/abs/2612.05783).
 - **`2026-12-03`** — Released the official repository and interactive [Project Page](https://baojudezeze.github.io/DaRo/) ([Method](https://baojudezeze.github.io/DaRo/method.html) · [Human Arena](https://baojudezeze.github.io/DaRo/leaderboard.html)).
-- **`Upcoming`** — Training code and remaining pretrained checkpoints for the Qwen series (`Qwen-Image` / `Qwen-Image-2.1`) & `Z-Image`, along with the `DaRo-MD` dataset, will be released progressively.
+- **`Upcoming`** — Training code and remaining pretrained checkpoints for `Qwen-Image-2.1` & `Z-Image`, along with the `DaRo-MD` dataset, will be released progressively.
 
 ## 📖 Introduction
 
@@ -193,7 +194,30 @@ bash scripts/train_daro_hy.sh
 
 The launcher automatically detects all available GPUs and splits them into complete model copies (e.g., `2 copies x 4 GPUs` on 8×80 GB H100). Set `ROLLOUT_MODE` to `1x1` (default), `4x1`, or `4x4`. Trained checkpoints are saved as lightweight bf16 `safetensors` overlays (`OUTPUT_DIR/checkpoints/step-<N>.safetensors`) and can be run directly with [`scripts/infer_daro.sh`](train/train_daro_hy/scripts/infer_daro.sh). See [`train/train_daro_hy/README.md`](train/train_daro_hy/README.md) for details.
 
-> 🚧 Training code and remaining checkpoints for the Qwen series (`Qwen-Image` / `Qwen-Image-2.1`) and `Z-Image` will be released in upcoming updates.
+### 4. Training (Qwen-Image-DaRo)
+
+The DaRo training codebase for **Qwen-Image** (built on **Qwen-Image** + **Qwen-Image-Lightning** 8-step V2.0) is provided in [`train/train_daro_qwen/`](train/train_daro_qwen/). First merge the Lightning 8-step LoRA into the base model, then launch training:
+
+```bash
+cd train/train_daro_qwen
+
+# 1. Merge Qwen/Qwen-Image with lightx2v/Qwen-Image-Lightning (8-step V2.0)
+BASE_MODEL_DIR=/path/to/Qwen-Image \
+MERGED_MODEL_DIR=./Qwen-Image-Combined \
+bash scripts/prepare_base_model.sh
+
+# 2. Launch DaRo post-training (supports 1x1 / 4x1 / 4x4, ZeRO-2 default or ZeRO-3)
+MODEL_DIR=./Qwen-Image-Combined \
+DATA_JSONL=/path/to/train.jsonl \
+DINO_MODEL=facebook/dinov2-base \
+OUTPUT_DIR=./outputs/daro_qwen \
+ROLLOUT_MODE=1x1 \
+bash scripts/train_daro_qwen.sh
+```
+
+You can optionally precompute Qwen2.5-VL prompt embeddings via [`scripts/precompute_text.sh`](train/train_daro_qwen/scripts/precompute_text.sh) and pass `TEXT_CACHE=...` to save ~17 GiB VRAM per GPU; omitting `TEXT_CACHE` encodes prompts online automatically. Trained checkpoints are saved as bf16 transformer safetensors (`OUTPUT_DIR/checkpoints/step-<N>.safetensors`) and can be run with [`scripts/infer_daro.sh`](train/train_daro_qwen/scripts/infer_daro.sh). See [`train/train_daro_qwen/README.md`](train/train_daro_qwen/README.md) for details.
+
+> 🚧 Training code and remaining checkpoints for `Qwen-Image-2.1` and `Z-Image` will be released in upcoming updates.
 
 ## 📦 DaRo-MD Dataset
 

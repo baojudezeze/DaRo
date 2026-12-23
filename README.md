@@ -231,6 +231,21 @@ We curate **DaRo-MD** (*DaRo Multi-Distribution Dataset*), a collection of **360
 | `GPT-Image-2.5` | Proprietary Black-Box | 20K |
 | `Nano Banana Pro` | Proprietary Black-Box | 20K |
 
+## 📊 Reproducing Figure 5
+
+We release the precomputed SigLIP2 features for the final checkpoints in [`tools/fig5_features.npz`](tools/fig5_features.npz) together with the projection and plotting scripts ([`tools/projection.py`](tools/projection.py), [`tools/reproduce_fig5.py`](tools/reproduce_fig5.py)). Only `numpy` and `matplotlib` are required (CPU only):
+
+```bash
+pip install numpy matplotlib
+python tools/reproduce_fig5.py
+```
+
+This generates `fig5_reproduced.pdf` and `fig5_reproduced.png` (intermediate checkpoint trajectories are omitted to keep the repository compact; arrows connect each Base mean directly to its final checkpoint mean). See [`tools/README.md`](tools/README.md) for details.
+
+<p align="center">
+  <img src="assets/fig5_reproduced.png" alt="Reproduced Figure 5" width="95%" />
+</p>
+
 ## 📝 Citation
 
 ```bibtex

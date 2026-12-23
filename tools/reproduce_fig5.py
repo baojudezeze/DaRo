@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""Reproduce Figure 5 (fig_draw_2d.pdf) from the merged final-checkpoint features.
-
-Usage:
-    python tools/reproduce_fig5.py
-    python tools/reproduce_fig5.py --features tools/fig5_features.npz --output-dir .
-"""
-
 import argparse
 import json
 import math
@@ -59,7 +52,6 @@ def setup_style():
 
 
 def kde_eval(points, query, bw_scale=1.0):
-    """Gaussian KDE with full covariance and Scott's factor n^(-1/(d+4))."""
     points = np.atleast_2d(np.asarray(points, np.float64))
     query = np.atleast_2d(np.asarray(query, np.float64))
     n, d = points.shape
@@ -120,7 +112,7 @@ def draw_panel(ax, base_xy, gpt_ref_xy, mj_ref_xy, s_gpt_xy, s_mj_xy,
             linestyles="dashed" if dashed else "solid",
         )
 
-    # Reference & base HDR contours
+    # Contours
     draw_contour(gpt_ref_xy, COLOR_GPT, filled=True, dashed=False)
     draw_contour(mj_ref_xy, COLOR_MJ, filled=True, dashed=False)
     draw_contour(base_xy, COLOR_BASE, filled=False, dashed=True)
@@ -130,7 +122,7 @@ def draw_panel(ax, base_xy, gpt_ref_xy, mj_ref_xy, s_gpt_xy, s_mj_xy,
     ax.scatter(s_gpt_xy[:, 0], s_gpt_xy[:, 1], s=2.2, c=COLOR_GPT, alpha=0.60, lw=0, rasterized=True)
     ax.scatter(s_mj_xy[:, 0], s_mj_xy[:, 1], s=2.2, c=COLOR_MJ, alpha=0.60, lw=0, rasterized=True)
 
-    # Base mean -> final checkpoint mean arrows (no intermediate checkpoints included)
+    # Mean arrows
     base_mean = base_xy.mean(axis=0)
     for mean_xy, lbl, offset in [
         (s_gpt_xy.mean(axis=0), label_gpt, offset_gpt),
@@ -157,7 +149,7 @@ def draw_panel(ax, base_xy, gpt_ref_xy, mj_ref_xy, s_gpt_xy, s_mj_xy,
         )
     ax.plot(base_mean[0], base_mean[1], "o", ms=3.0, mfc="white", mec=INK, mew=0.8, zorder=7)
 
-    # Fixed reference labels
+    # Labels
     ax.text(0.68, 1.08, "Midjourney (ref)", fontsize=7.0, color=COLOR_MJ, fontweight="bold", ha="center", va="bottom")
     ax.text(1.02, -0.45, "GPT-Image-2.5 (ref)", fontsize=7.0, color=COLOR_GPT, fontweight="bold", ha="center", va="top")
     ax.text(xlim[0] + 0.08, ylim[0] + 0.07, "Base", fontsize=7.0, color=COLOR_BASE, ha="left", va="bottom")
